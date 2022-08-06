@@ -43,6 +43,7 @@
 #include <linux/ctype.h>
 #include <turnkey/sysinfo.h>
 
+
 #if defined(CONFIG_SILENT_CONSOLE) || defined(CONFIG_POST) || defined(CONFIG_CMDLINE_EDITING)
 DECLARE_GLOBAL_DATA_PTR;
 #endif
@@ -209,14 +210,29 @@ static int menukey = 0;
 #ifndef CONFIG_MENU
 static inline
 #endif
+
+#define RTK_ABOUT_AUTOBOOT_CHAR     0x1B  /* key to abort the auto boot process, 0x20 - space, 0x1B - ESC */
+
 int abortboot(int bootdelay)
 {
 	int abort = 0;
+	char tkey = 0;
+
+    int rhour, entry, times;
+    _sys_htp_info_get(&htpModeIf, &htpBreakIf, &rhour, &entry, &times);
+    if(1 == htpModeIf)
+    {
+        sys_htp_enable();
+        sys_htp_run_case(rhour);
+        abort = 1;
+        return abort;
+    }
 
 #ifdef CONFIG_MENUPROMPT
 	printf(CONFIG_MENUPROMPT);
 #else
-	printf("Hit any key to stop autoboot: %2d ", bootdelay);
+	printf("Hit Esc key to stop autoboot: %2d ", bootdelay);
+
 #endif
 
 #if defined CONFIG_ZERO_BOOTDELAY_CHECK
@@ -226,9 +242,12 @@ int abortboot(int bootdelay)
 	 */
 	if (bootdelay >= 0) {
 		if (tstc()) {	/* we got a key press	*/
-			(void) getc();  /* consume input	*/
-			puts ("\b\b\b 0");
-			abort = 1;	/* don't auto boot	*/
+			tkey = getc();
+			if(tkey == RTK_ABOUT_AUTOBOOT_CHAR) /*Equal to space key*/
+			{
+			    puts ("\b\b\b 0");
+			    abort = 1;	/* don't auto boot	*/
+            }
 		}
 	}
 #endif
@@ -240,14 +259,20 @@ int abortboot(int bootdelay)
 		/* delay 100 * 10ms */
 		for (i=0; !abort && i<100; ++i) {
 			if (tstc()) {	/* we got a key press	*/
-				abort  = 1;	/* don't auto boot	*/
-				bootdelay = 0;	/* no more delay	*/
+				//abort  = 1;	/* don't auto boot	*/
+				//bootdelay = 0;	/* no more delay	*/
 # ifdef CONFIG_MENUKEY
 				menukey = getc();
 # else
-				(void) getc();  /* consume input	*/
+				tkey = getc();  /* consume input	*/
+				/* Only ESC key will enter loader */
+				if (tkey == RTK_ABOUT_AUTOBOOT_CHAR) /* ESC key */
 # endif
-				break;
+				{
+					abort  = 1;	/* don't auto boot	*/
+					bootdelay = 0;	/* no more delay	*/
+					break;
+				}
 			}
 			udelay(10000);
 		}
@@ -288,85 +313,6 @@ int run_command2(const char *cmd, int flag)
 			FLAG_PARSE_SEMICOLON | FLAG_EXIT_FROM_LOOP);
 #endif
 }
-
-#ifdef CONFIG_TURNKEY_ACTION_MENU
-static void turnkey_action_run_command(char *cmd)
-{
-  #ifdef CONFIG_AUTOBOOT_KEYED
-    int prev = disable_ctrlc(1);	/* disable Control C checking */
-  #endif
-
-  #ifndef CFG_HUSH_PARSER
-    run_command(cmd, 0);
-  #else
-    parse_string_outer(const char * s,int flag)(s, FLAG_PARSE_SEMICOLON | FLAG_EXIT_FROM_LOOP);
-  #endif
-
-  #ifdef CONFIG_AUTOBOOT_KEYED
-    disable_ctrlc(prev);	/* restore Control C checking */
-  #endif
-}
-
-static void turnkey_action_menu(char *cmd)
-{
-    char input = 0;
-    int retry = 100;
-    /* Clear screen */
-    printf("\033[H\033[J");
-
-    printf("\n     Startup Menu\n\n");
-    printf("[1] Password Recovery Procedure\n");
-    printf("[2] Restore Factory Defaults\n");
-    printf("[3] Erase Flash File\n");
-    printf("[4] Loader Shell\n");
-    printf("[0] Exit\n");
-    printf("Enter your choice: ");
-
-    while (retry > 0)
-    {
-        retry--;
-        input = getc();
-
-        if ('0' == input)
-        {
-            turnkey_action_run_command(cmd);
-            return;
-        }
-        else if ('1' == input)
-        {
-            setsys(SYSINFO_VAR_PWDRECOV, "1");
-            savesys();
-            turnkey_action_run_command(cmd);
-            return;
-        }
-        else if ('2' == input)
-        {
-            setsys(SYSINFO_VAR_FACTDFLT, "1");
-            savesys();
-            turnkey_action_run_command(cmd);
-            return;
-        }
-        else if ('3' == input)
-        {
-            setsys(SYSINFO_VAR_FLSHERAS, "1");
-            savesys();
-            turnkey_action_run_command(cmd);
-            return;
-        }
-        else if ('4' == input)
-        {
-            /* Go to loader shell */
-            printf("\n\n");
-            return;
-        }
-    }
-    
-    turnkey_action_run_command(cmd);
-    
-    return;
-}
-#endif /* CONFIG_TURNKEY_ACTION_MENU */
-
 
 /****************************************************************************/
 static unsigned char prompt_str[30];
@@ -502,15 +448,12 @@ void main_loop (void)
 #endif /* CONFIG_MENUKEY */
 #endif /* CONFIG_BOOTDELAY */
 
+
 #ifdef CONFIG_CUSTOMER_BOARD
 	sprintf((char *)prompt_str,"%s# ", getenv("boardmodel"));
 	rtk_network_on();
 #else
 	sprintf((char *)prompt_str,"%s# ",CONFIG_SYS_PROMPT);
-#endif
-
-#ifdef CONFIG_TURNKEY_ACTION_MENU
-        turnkey_action_menu(s);
 #endif
 
 	/*

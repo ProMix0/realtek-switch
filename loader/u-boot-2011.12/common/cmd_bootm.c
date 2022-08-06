@@ -121,14 +121,6 @@ static boot_os_fn do_bootm_lynxkdi;
 extern void lynxkdi_boot(image_header_t *);
 #endif
 
-#if defined(CONFIG_FLASH_LAYOUT_TYPE2) || defined(CONFIG_FLASH_LAYOUT_TYPE3) || defined(CONFIG_FLASH_LAYOUT_TYPE4)
-#ifdef CONFIG_DUAL_IMAGE
-static int dual_image_sel (int index);
-#endif /* CONFIG_DUAL_IMAGE */
-static int boardid_get (void);
-static int boardid_set (int id);
-#endif /* CONFIG_FLASH_LAYOUT_TYPE2 */
-
 #ifdef CONFIG_BOOTM_RTEMS
 static boot_os_fn do_bootm_rtems;
 #endif
@@ -1540,46 +1532,62 @@ static int do_bootm_integrity(int flag, int argc, char * const argv[],
 }
 #endif
 
-#define PARTITION_SYSINFO     CONFIG_SYS_FLASH_BASE + SYSINFO_START
-#define PARTITION_SYSINFO_END PARTITION_SYSINFO + SYSINFO_SIZE - 1
-
-#ifdef CONFIG_DUAL_IMAGE
-#define PARTITION_ADDR_0 CONFIG_SYS_FLASH_BASE + KERNEL_START
-#define PARTITION_ADDR_1 CONFIG_SYS_FLASH_BASE + KERNEL2_START
+#define PARTITION_SYSINFO     (CONFIG_SYS_FLASH_BASE + PARTITION_ADDR(FLASH_INDEX_SYSINFO))
+#define PARTITION_SYSINFO_END (PARTITION_SYSINFO + PARTITION_SIZE(FLASH_INDEX_SYSINFO) - 1)
 #define RUNTIME_SRC_ADDR 0x81000000
 #define RUNTIME_SRC_ADDR_STR "0x81000000"
-int do_boota (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
+#define PARTITION_ADDR_0 (CONFIG_SYS_FLASH_BASE + PARTITION_ADDR(FLASH_INDEX_KERNEL))
+#ifdef CONFIG_DUAL_IMAGE
+#define PARTITION_ADDR_1 (CONFIG_SYS_FLASH_BASE + PARTITION_ADDR(FLASH_INDEX_KERNEL2))
+#endif
+
+#ifndef CONFIG_BOOT_SPI_NAND
+static int _do_boota_img_check(const void *addr)
 {
-    int arg;
-    int index = -1;
-    int rcode = 0;
-
-    if (argc < 2) {
-        return dual_image_sel(index);
+    /* Check image header CRC */
+    if (!image_check_hcrc((image_header_t *)addr))
+    {
+        printf("## Invalid image header on addr 0x%p\n", addr);
+        return 1;
     }
 
-    for (arg=1; arg <argc; ++arg) {
-        index = simple_strtoul(argv[arg], NULL, 10);
-        if (dual_image_sel (index) != 0) rcode = 1;
+    if (!image_check_dcrc((image_header_t *)addr))
+    {
+        printf("## Invalid image data on addr 0x%p\n", addr);
+        return 1;
     }
-    return rcode;
+
+    return 0;
 }
 
-static int dual_image_sel (int index)
+static int _do_bootm_addr(const void *addr)
 {
-    cmd_tbl_t *run;
+    cmd_tbl_t *run = NULL;
     char *argu[5];
-    int rc = 0;
-    int selPartition = 0;
-    char *partStr = NULL;
-    char valStr[16] = {0};
-    int partition = 0;
     image_header_t ih;
-    int totalSize = 0;
+    unsigned int imgSize = 0;
 
-    memset(&ih, 0, sizeof(ih));
+    /* Check image header CRC */
+    memcpy(&ih, addr, sizeof(ih));
 
-    /* bootm addr */
+    if (!image_check_hcrc(&ih))
+    {
+        printf("## Invalid image header\n");
+        return 1;
+    }
+
+    /* Check image size */
+    imgSize = ih.ih_size + sizeof(ih);
+
+    if (imgSize <= sizeof(ih) || imgSize > PARTITION_SIZE(FLASH_INDEX_KERNEL))
+    {
+        printf("## Invalid image size\n");
+        return 1;
+    }
+
+    /* Copy flash data to memory and boot from memorty to increse speed */
+    memcpy((void *) RUNTIME_SRC_ADDR, addr, imgSize);
+
     run = find_cmd("bootm");
     if (NULL == run) {
         printf("bootm command is not supported!\n");
@@ -1588,6 +1596,19 @@ static int dual_image_sel (int index)
     argu[0] = "bootm";
     argu[1] = RUNTIME_SRC_ADDR_STR;
     argu[2] = NULL;
+
+    return run->cmd(run, 0, 2, argu);
+}
+
+
+#ifdef CONFIG_DUAL_IMAGE
+static int dual_image_sel (int index)
+{
+    int rc = 0;
+    int selPartition = 0;
+    char *partStr = NULL;
+    char valStr[16] = {0};
+    int partition = 0;
 
     partStr = getsys(SYSINFO_VAR_DUALACTPART);
     if (NULL == partStr)
@@ -1602,39 +1623,27 @@ static int dual_image_sel (int index)
         {
             printf ("## Booting image from partition ... %d\n", IMG_PART1);
 
-            memcpy(&ih, (const void *) PARTITION_ADDR_1, sizeof(ih));
-            totalSize = ih.ih_size + sizeof(ih);
-            if (totalSize <= KERNEL_SIZE)
-            {
-                memcpy((void *) RUNTIME_SRC_ADDR, (const void *) PARTITION_ADDR_1, totalSize);
-                rc = run->cmd(run, 0, 2, argu);
-            }
-            else
-            {
-                rc = 1;
-            }
+            rc = _do_bootm_addr((const void *) PARTITION_ADDR_1);
+
             selPartition = 1;
         }
         else
         {
             printf ("## Booting image from partition ... %d\n", IMG_PART0);
 
-            memcpy(&ih, (const void *) PARTITION_ADDR_0, sizeof(ih));
-            totalSize = ih.ih_size + sizeof(ih);
-            if (totalSize <= KERNEL_SIZE)
-            {
-                memcpy((void *) RUNTIME_SRC_ADDR, (const void *) PARTITION_ADDR_0, totalSize);
-                rc = run->cmd(run, 0, 2, argu);
-            }
-            else
-            {
-                rc = 1;
-            }
+            rc = _do_bootm_addr((const void *) PARTITION_ADDR_0);
+
             selPartition = 0;
         }
     }
     else if (IMG_PART0 == index)
     {
+        if (_do_boota_img_check((const void *) PARTITION_ADDR_0))
+        {
+            printf ("## Partition %d image invalid\n", IMG_PART0);
+            return 1;
+        }
+
         printf ("## Partition %d selected ...\n", IMG_PART0);
         printf ("## Writing image info to addr 0x%x\n", PARTITION_SYSINFO);
         /* copy image_info from SYSINFO partition */
@@ -1642,21 +1651,18 @@ static int dual_image_sel (int index)
         setsys(SYSINFO_VAR_DUALACTPART, valStr);
         savesys();
 
-        memcpy(&ih, (const void *) PARTITION_ADDR_0, sizeof(ih));
-        totalSize = ih.ih_size + sizeof(ih);
-        if (totalSize <= KERNEL_SIZE)
-        {
-            memcpy((void *) RUNTIME_SRC_ADDR, (const void *) PARTITION_ADDR_0, totalSize);
-            rc = run->cmd(run, 0, 2, argu);
-        }
-        else
-        {
-            rc = 1;
-        }
+        rc = _do_bootm_addr((const void *) PARTITION_ADDR_0);
+
         selPartition = 0;
     }
     else if (IMG_PART1 == index)
     {
+        if (_do_boota_img_check((const void *) PARTITION_ADDR_1))
+        {
+            printf ("## Partition %d image invalid\n", IMG_PART1);
+            return 1;
+        }
+
         printf ("## Partition %d selected ...\n", IMG_PART1);
         printf ("## Writing image info to addr 0x%x\n", PARTITION_SYSINFO);
         /* copy image_info from SYSINFO partition */
@@ -1664,66 +1670,51 @@ static int dual_image_sel (int index)
         setsys(SYSINFO_VAR_DUALACTPART, valStr);
         savesys();
 
-        memcpy(&ih, (const void *) PARTITION_ADDR_1, sizeof(ih));
-        totalSize = ih.ih_size + sizeof(ih);
-        if (totalSize <= KERNEL_SIZE)
-        {
-            memcpy((void *) RUNTIME_SRC_ADDR, (const void *) PARTITION_ADDR_1, totalSize);
-            rc = run->cmd(run, 0, 2, argu);
-        }
-        else
-        {
-            rc = 1;
-        }
+        rc = _do_bootm_addr((const void *) PARTITION_ADDR_1);
+
         selPartition = 1;
     }
     else
     {
         printf ("## Please enter correct index (0 or 1)\n");
+        return 1;
     }
 
     if (rc)
     {
-        memset(&ih, 0, sizeof(ih));
-
         if (selPartition == IMG_PART0)
         {
-            /* Erase image header when it is crash */
-            eraseFlash(PARTITION_ADDR_0, 0x1000);
-
             printf ("## Boot from partition %d failed. Try to boot from partition %d\n", IMG_PART0, IMG_PART1);
-            memcpy(&ih, (const void *) PARTITION_ADDR_1, sizeof(ih));
-            totalSize = ih.ih_size + sizeof(ih);
-            if (totalSize <= KERNEL_SIZE)
-                memcpy((void *) RUNTIME_SRC_ADDR, (const void *) PARTITION_ADDR_1, totalSize);
-            else
+            if (_do_boota_img_check((const void *) PARTITION_ADDR_1))
+            {
+                printf ("## Partition %d image invalid\n", IMG_PART1);
                 goto fail;
+            }
 
             /* Change image_info for SYSINFO partition */
             sprintf(valStr, "%d", IMG_PART1);
             setsys(SYSINFO_VAR_DUALACTPART, valStr);
             savesys();
+
+            rc = _do_bootm_addr((const void *) PARTITION_ADDR_1);
         }
         else
         {
-            /* Erase image header when it is crash */
-            eraseFlash(PARTITION_ADDR_1, 0x1000);
-
             printf ("## Boot from partition %d failed. Try to boot from partition %d\n", IMG_PART1, IMG_PART0);
-            memcpy(&ih, (const void *) PARTITION_ADDR_0, sizeof(ih));
-            totalSize = ih.ih_size + sizeof(ih);
-            if (totalSize <= KERNEL_SIZE)
-                memcpy((void *) RUNTIME_SRC_ADDR, (const void *) PARTITION_ADDR_0, totalSize);
-            else
+            if (_do_boota_img_check((const void *) PARTITION_ADDR_0))
+            {
+                printf ("## Partition %d image invalid\n", IMG_PART0);
                 goto fail;
+            }
 
             /* Change image_info for SYSINFO partition */
             sprintf(valStr, "%d", IMG_PART0);
             setsys(SYSINFO_VAR_DUALACTPART, valStr);
             savesys();
+
+            rc = _do_bootm_addr((const void *) PARTITION_ADDR_0);
         }
-        rc = run->cmd(run, 0, 2, argu);
-        
+
         if (rc)
             goto fail;
     }
@@ -1736,60 +1727,59 @@ fail:
     return rc;
 }
 
+
+int do_boota (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
+{
+    int index = -1;
+
+    if (1 == argc)
+    {
+        return dual_image_sel(index);
+    }
+    else if (2 == argc)
+    {
+        if (argv[1][0] == '0')
+        {
+            index = 0;
+        }
+        else if (argv[1][0] == '1')
+        {
+            index = 1;
+        }
+        else
+        {
+            printf ("## Please enter correct index (0 or 1)\n");
+            return cmd_usage(cmdtp);
+        }
+
+        return dual_image_sel(index);
+    }
+    else
+    {
+        return cmd_usage(cmdtp);
+    }
+
+    return cmd_usage(cmdtp);
+}
+
 U_BOOT_CMD(
     boota, 2, 0, do_boota,
-    "boota  - boot application image from one of dual images partition automatically\n",
+    "boota  - boot application image from one of dual images partition automatically",
     "index [index ...]\n"
     "    - boot application image from one of dual images partition\n"
     "      automatically; 'index' allow you to force on selected partition\n"
 );
-#endif /* CONFIG_DUAL_IMAGE */
-
-int do_boardid (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
+#else
+int do_boota (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 {
-//    int arg;
-    int id = -1;
-//    int rcode = 0;
-
-    if (argc == 2) {
-        id = simple_strtoul(argv[1], NULL, 10);
-        return boardid_set(id);
-    }
-    else {
-        return boardid_get();
-    }
-
-    //for (arg=1; arg <argc; ++arg) {
-    //    id = simple_strtoul(argv[arg], NULL, 10);
-    //    if (boardid_set (id) != 0) rcode = 1;
-    //}
-    //return rcode;
-}
-
-static int boardid_get (void)
-{
-    char *idStr;
-
-    idStr = getsys(SYSINFO_VAR_BOARDID);
-
-    printf("Board Model ID: %s\n", idStr);
-    return 1;
-}
-
-static int boardid_set (int id)
-{
-    char valStr[16] = {0};
-
-    sprintf(valStr, "%d", id);
-    setsys(SYSINFO_VAR_BOARDID, valStr);
-    savesys();
-
-    return 0;
+    return _do_bootm_addr((const void *)PARTITION_ADDR_0));
 }
 
 U_BOOT_CMD(
-    boardid, 2, 0, do_boardid,
-    "boardid  - Get/Set board model id\n",
-    "id       - Board model id\n"
+    boota, 1, 0, do_boota,
+    "boota  - boot application image from flash partiton\n",
+    ""
 );
+#endif /* !CONFIG_DUAL_IMAGE */
+#endif /* !CONFIG_BOOT_SPI_NAND */
 

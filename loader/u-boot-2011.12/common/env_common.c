@@ -49,6 +49,7 @@ const uchar default_environment[] = {
 #if defined(CONFIG_BOARDMODEL)
 	"boardmodel="	CONFIG_BOARDMODEL		"\0"
 #endif
+    "ledModeInitSkip=0\0"
 #ifdef	CONFIG_BOOTARGS
 	"bootargs="	CONFIG_BOOTARGS			"\0"
 #endif
@@ -66,7 +67,7 @@ const uchar default_environment[] = {
 #endif
 /* Assign the baudrate to the default value at init_baudrate()
    to fix br@default and br@tcl/soc_t mismatch issue
- */ 
+ */
 //#if defined(CONFIG_BAUDRATE) && (CONFIG_BAUDRATE >= 0)
 //	"baudrate="	MK_STR(CONFIG_BAUDRATE)		"\0"
 //#endif

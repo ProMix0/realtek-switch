@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp.
+ * Copyright (C) 2009-2015 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
@@ -9,8 +9,8 @@
  * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
  * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 50086 $
- * $Date: 2014-08-12 15:16:36 +0800 (Tue, 12 Aug 2014) $
+ * $Revision: 84522 $
+ * $Date: 2017-12-18 14:54:14 +0800 (Mon, 18 Dec 2017) $
  *
  * Purpose : chip table and its field definition in the SDK.
  *
@@ -33,16 +33,23 @@
 /* indirect control group enum definition */
 typedef enum rtk_indirectCtrlGroup_e
 {
-#if defined(CONFIG_SDK_RTL8328) || defined(CONFIG_SDK_RTL8389) || defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380)
+#if defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380) || defined(CONFIG_SDK_RTL9300)
     INDIRECT_CTRL_GROUP_TABLE,
 #endif
-#if defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380)
+#if defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380) || defined(CONFIG_SDK_RTL9300)
     INDIRECT_CTRL_GROUP_L2,
     INDIRECT_CTRL_GROUP_PKT_ENC,
     INDIRECT_CTRL_GROUP_EGR_CTRL,
+    INDIRECT_CTRL_GROUP_HSB_CTRL,
+    INDIRECT_CTRL_GROUP_HSA_CTRL,
 #endif
-#if defined(CONFIG_SDK_RTL8328)
-    INDIRECT_CTRL_GROUP_STORM,
+#if defined(CONFIG_SDK_RTL9310)
+    INDIRECT_CTRL_GROUP_SET0,
+    INDIRECT_CTRL_GROUP_SET1,
+    INDIRECT_CTRL_GROUP_SET2,
+    INDIRECT_CTRL_GROUP_SET3,
+    INDIRECT_CTRL_GROUP_SET4,
+    INDIRECT_CTRL_GROUP_SET5,
 #endif
     RTK_INDIRECT_CTRL_GROUP_END
 } rtk_indirectCtrlGroup_t;
@@ -58,10 +65,11 @@ typedef struct rtk_tableField_s
 /* table structure definition */
 typedef struct rtk_table_s
 {
-    uint32 type;              /* access table type */
-    uint32 size;              /* table size */
-    uint32 datareg_num;       /* total data registers */
-    uint32 field_num;         /* total field numbers */
+    unsigned int set;                 /* access table set */
+    unsigned int type;                /* access table type */
+    unsigned int size;                /* table size */
+    unsigned int datareg_num;         /* total data registers */
+    unsigned int field_num;           /* total field numbers */
     rtk_tableField_t *pFields; /* table fields */
 } rtk_table_t;
 
@@ -87,50 +95,98 @@ typedef struct rtk_tableName_s
     } name
 
 /* structure is word array that have the maximum value of all supported chips. */
-#if (defined(CONFIG_SDK_RTL8389) || defined(CONFIG_SDK_RTL8328) || defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380))
-MEM_ENTRY_DECLARE(l2cam_entry_t, 3);
-MEM_ENTRY_DECLARE(l2_entry_t, 3);
+#if (defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380) || defined(CONFIG_SDK_RTL9310) || defined(CONFIG_SDK_RTL9300))
+MEM_ENTRY_DECLARE(l2cam_entry_t, 5);
+MEM_ENTRY_DECLARE(l2_entry_t, 5);
 MEM_ENTRY_DECLARE(log_entry_t, 3);
 MEM_ENTRY_DECLARE(multicast_index_entry_t, 2);
+MEM_ENTRY_DECLARE(port_iso_entry_t, 2);
 #endif
-#if (defined(CONFIG_SDK_RTL8389))
-MEM_ENTRY_DECLARE(pie89_entry_t, 19);
-MEM_ENTRY_DECLARE(svlan_entry_t, 3);
-#endif
-MEM_ENTRY_DECLARE(vlan_entry_t, 3);
-#if (defined(CONFIG_SDK_RTL8328))
-MEM_ENTRY_DECLARE(pie_act_entry_t, 6);
-MEM_ENTRY_DECLARE(entry_hit_indi_sta_entry_t, 4);
-MEM_ENTRY_DECLARE(policer_entry_t, 4);
-MEM_ENTRY_DECLARE(pie_rule_entry_t, 10);
-MEM_ENTRY_DECLARE(cbccr_entry_t, 1);
-MEM_ENTRY_DECLARE(move_pie_entry_t, 2);
-MEM_ENTRY_DECLARE(tsscr0_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr1_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr2_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr3_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr4_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr5_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr6_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr7_entry_t, 1);
-MEM_ENTRY_DECLARE(tsscr8_entry_t, 1);
-#endif
-#if (defined(CONFIG_SDK_RTL8328) || defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380))
+
+MEM_ENTRY_DECLARE(vlan_entry_t, 4);
+
+#if (defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380) || defined(CONFIG_SDK_RTL9310) || defined(CONFIG_SDK_RTL9300))
 MEM_ENTRY_DECLARE(spt_entry_t, 4);
 #endif
-#if (defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380))
-MEM_ENTRY_DECLARE(acl_entry_t, 18);
-MEM_ENTRY_DECLARE(meter_entry_t, 2);
+
+#if (defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380) || defined(CONFIG_SDK_RTL9310) || defined(CONFIG_SDK_RTL9300))
+MEM_ENTRY_DECLARE(acl_entry_t, 22);
+MEM_ENTRY_DECLARE(meter_entry_t, 3);
 MEM_ENTRY_DECLARE(vlan_untag_entry_t, 2);
-MEM_ENTRY_DECLARE(vlan_igrcnvt_entry_t, 5);
+MEM_ENTRY_DECLARE(vlan_igrcnvt_entry_t, 7);
 MEM_ENTRY_DECLARE(vlan_egrcnvt_entry_t, 6);
 MEM_ENTRY_DECLARE(routing_entry_t, 2);
-MEM_ENTRY_DECLARE(mpls_lib_entry_t, 2);
 MEM_ENTRY_DECLARE(sched_entry_t, 9);
 MEM_ENTRY_DECLARE(spg_port_entry_t, 8);
-MEM_ENTRY_DECLARE(out_q_entry_t, 8);
-MEM_ENTRY_DECLARE(acl_igrRule_entry_t, 18);
+MEM_ENTRY_DECLARE(out_q_entry_t, 13);
+MEM_ENTRY_DECLARE(acl_igrRule_entry_t, 19);
 MEM_ENTRY_DECLARE(acl_egrRule_entry_t, 17);
 #endif
 
+#if defined(CONFIG_SDK_RTL8390)
+MEM_ENTRY_DECLARE(mpls_lib_entry_t, 2);
+#endif
+
+#if (defined(CONFIG_SDK_RTL9310) || defined(CONFIG_SDK_RTL9300))
+MEM_ENTRY_DECLARE(lag_entry_t, 3);
+MEM_ENTRY_DECLARE(lag_src_map_entry_t, 1);
+MEM_ENTRY_DECLARE(rmk_entry_t, 1);
+#endif
+
+#if defined(CONFIG_SDK_RTL9310)
+MEM_ENTRY_DECLARE(mpls_encap_entry_t, 2);
+MEM_ENTRY_DECLARE(mpls_decap_entry_t, 4);
+MEM_ENTRY_DECLARE(mpls_nextHop_entry_t, 1);
+MEM_ENTRY_DECLARE(egr_qBw_entry_t, 36);
+MEM_ENTRY_DECLARE(auto_rcvy_txerr_cnt_entry_t, 1);
+MEM_ENTRY_DECLARE(mib_portCntr_entry_t, 53);
+MEM_ENTRY_DECLARE(mib_portPrvteCntr_entry_t, 28);
+MEM_ENTRY_DECLARE(mib_portPrvteEQCntr_entry_t, 4);
+MEM_ENTRY_DECLARE(l3_intf_igr_cntr_t, 6);
+MEM_ENTRY_DECLARE(l3_intf_egr_cntr_t, 6);
+MEM_ENTRY_DECLARE(tunnel_decap_entry_t, 8);
+MEM_ENTRY_DECLARE(tunnel_encap_entry_t, 9);
+MEM_ENTRY_DECLARE(of_igr_entry_t, 22);
+MEM_ENTRY_DECLARE(of_egr_entry_t, 17);
+MEM_ENTRY_DECLARE(of_l2_entry_t, 4);
+MEM_ENTRY_DECLARE(of_l3_cam_entry_t, 6);
+MEM_ENTRY_DECLARE(of_l3_hash_entry_t, 4);
+MEM_ENTRY_DECLARE(of_grp_entry_t, 1);
+MEM_ENTRY_DECLARE(of_bucket_entry_t, 3);
+MEM_ENTRY_DECLARE(of_dmac_entry_t, 2);
+MEM_ENTRY_DECLARE(ecid_pvid_entry_t, 2);
+MEM_ENTRY_DECLARE(ecid_pmsk_entry_t, 2);
+MEM_ENTRY_DECLARE(l2_tnl_lst_t, 2);
+MEM_ENTRY_DECLARE(l2_tnl_entry_t, 3);
+MEM_ENTRY_DECLARE(l2_tnl_entry_encap_t, 4);
+#endif
+
+#if (defined(CONFIG_SDK_RTL9310) || defined(CONFIG_SDK_RTL9300))
+/*Some items below should be merged with above, and the size to be synced with 9310*/
+MEM_ENTRY_DECLARE(l3_router_mac_entry_t, 5);
+MEM_ENTRY_DECLARE(l3_host_route_entry_t, 4);
+MEM_ENTRY_DECLARE(l3_prefix_route_entry_t, 6);
+MEM_ENTRY_DECLARE(l3_ecmp_entry_t, 6);
+MEM_ENTRY_DECLARE(l3_nexthop_entry_t, 1);
+MEM_ENTRY_DECLARE(l3_igr_intf_entry_t, 2);
+MEM_ENTRY_DECLARE(l3_egr_intf_entry_t, 4);
+MEM_ENTRY_DECLARE(l3_egr_intf_list_entry_t, 2);
+MEM_ENTRY_DECLARE(l3_igr_intf_cntr_t, 7);
+MEM_ENTRY_DECLARE(l3_egr_intf_cntr_t, 6);
+MEM_ENTRY_DECLARE(l3_igr_tunnel_intf_cntr_t, 4);
+MEM_ENTRY_DECLARE(l3_egr_tunnel_intf_cntr_t, 4);
+MEM_ENTRY_DECLARE(routing_mac_entry_t, 7);
+MEM_ENTRY_DECLARE(host_routing_entry_t, 11);
+MEM_ENTRY_DECLARE(prefix_routing_entry_t, 20);
+MEM_ENTRY_DECLARE(next_hop_entry_t, 1);
+MEM_ENTRY_DECLARE(l3_egr_int_entry_t, 2);
+MEM_ENTRY_DECLARE(l3_egr_iol_entry_t, 1);
+MEM_ENTRY_DECLARE(l3_sa_int_entry_t, 2);
+#endif
+
+#if defined(CONFIG_SDK_RTL9310)
+MEM_ENTRY_DECLARE(ipmac_bind_entry_t, 4);
+#endif
+
 #endif  /* __HAL_CHIPDEF_ALLMEM_H__ */
+

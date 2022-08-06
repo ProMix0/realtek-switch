@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 34373 $
- * $Date: 2012-11-15 16:09:52 +0800 (Thu, 15 Nov 2012) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : DRV APIs definition.
  *
@@ -30,13 +30,6 @@
 /*
  * Symbol Definition
  */
- 
-/* Types of queue scheduling algorithm */
-typedef enum drv_watchdog_mode_e
-{
-    WATCHDOG_MODE_NORMAL = 0,/* normal mode */
-    WATCHDOG_MODE_INTERRUPT, /* interrupt mode */
-} drv_watchdog_mode_t;
 
 typedef enum drv_watchdog_scale_e
 {
@@ -49,7 +42,7 @@ typedef enum drv_watchdog_scale_e
 typedef struct drv_watchdog_threshold_s
 {
     uint32  phase_1_threshold;
-    uint32  phase_2_threshold; 
+    uint32  phase_2_threshold;
 } drv_watchdog_threshold_t;
 
 /*
@@ -63,58 +56,6 @@ typedef struct drv_watchdog_threshold_s
 /*
  * Function Declaration
  */
- 
-/* Function Name:
- *      drv_watchdog_init
- * Description:
- *      Init the watchdog module of the specified device.
- * Input:
- *      unit - unit id 
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK
- *      RT_ERR_FAILED
- * Note:
- *      None
- */
-extern int32
-drv_watchdog_init(uint32 unit);
-
-/* Function Name:
- *      drv_watchdog_mode_set
- * Description:
- *      Set watchdog as normal or interrupt mode
- * Input:
- *      unit - unit id
- *      mode - watchdog mode
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - set watchdog mode success.
- *      RT_ERR_FAILED - set watchdog mode fail.
- * Note:
- *      None
- */
-extern int32
-drv_watchdog_mode_set(uint32 unit, drv_watchdog_mode_t mode);
-
-/* Function Name:
- *      drv_watchdog_mode_get
- * Description:
- *      Get watchdog mode
- * Input:
- *      unit - unit id
- * Output:
- *      pMode - watchdog mode
- * Return:
- *      RT_ERR_OK           - get watchdog mode successfully.
- *      RT_ERR_NULL_POINTER - pMode is a null pointer.
- * Note:
- *      None
- */
-extern int32
-drv_watchdog_mode_get(uint32 unit, drv_watchdog_mode_t *pMode);
 
 /* Function Name:
  *      drv_watchdog_scale_set
@@ -128,7 +69,11 @@ drv_watchdog_mode_get(uint32 unit, drv_watchdog_mode_t *pMode);
  * Return:
  *      RT_ERR_OK     - succeed in setting watchdog expired period.
  *      RT_ERR_FAILED - fail to set watchdog expired period.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -146,7 +91,11 @@ drv_watchdog_scale_set(uint32 unit, drv_watchdog_scale_t scale);
  *      RT_ERR_OK           - get watchdog expired period scale successfully.
  *      RT_ERR_FAILED       - fail to get get watchdog expired period scale.
  *      RT_ERR_NULL_POINTER - pScale is a null pointer.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -164,7 +113,11 @@ drv_watchdog_scale_get(uint32 unit, drv_watchdog_scale_t *pScale);
  * Return:
  *      RT_ERR_OK     - enable watchdog successfully.
  *      RT_ERR_FAILED - fail to enable watchdog.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -181,7 +134,11 @@ drv_watchdog_enable_set(uint32 unit, uint32 enable);
  * Return:
  *      RT_ERR_OK           - get watchdog enable/disable status successfully.
  *      RT_ERR_NULL_POINTER - pEnable is a null pointer.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -197,7 +154,11 @@ drv_watchdog_enable_get(uint32 unit, uint32 *pEnable);
  *      None
  * Return:
  *      RT_ERR_OK - kick watchdog successfully.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -215,10 +176,14 @@ drv_watchdog_kick(uint32 unit);
  * Return:
  *      RT_ERR_OK - successfully.
  *      RT_ERR_NULL_POINTER - pThreshold is a null pointer.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
  *      None
+ * Changes:
+ *      None
  */
-extern int32 
+extern int32
 drv_watchdog_threshold_set(uint32 unit, drv_watchdog_threshold_t *pThreshold);
 
 /* Function Name:
@@ -232,27 +197,60 @@ drv_watchdog_threshold_set(uint32 unit, drv_watchdog_threshold_t *pThreshold);
  * Return:
  *      RT_ERR_OK - successfully.
  *      RT_ERR_NULL_POINTER - pThreshold is a null pointer.
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
  *      None
+ * Changes:
+ *      None
  */
-extern int32 
+extern int32
 drv_watchdog_threshold_get(uint32 unit, drv_watchdog_threshold_t *pThreshold);
 
-/* Function Name: 
- *      drv_watchdog_unavail
- * Description: 
- *      Return chip not support
- * Input:  
+
+/* Function Name:
+ *      watchdog_probe
+ * Description:
+ *      Probe watchdog module of the specified device.
+ * Input:
+ *      unit - unit id
+ * Output:
  *      None
- * Output: 
- *      None 
- * Return: 
- *      RT_ERR_CHIP_NOT_SUPPORTED   - functions not supported by this chip model
- * Note: 
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
+ * Note:
  *      None
- */ 
+ * Changes:
+ *      None
+ */
 extern int32
-drv_watchdog_unavail(void);
+watchdog_probe(uint32 unit);
+
+
+/* Function Name:
+ *      drv_watchdog_init
+ * Description:
+ *      Init the watchdog module of the specified device.
+ * Input:
+ *      unit - unit id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
+ * Note:
+ *      None
+ * Changes:
+ *      None
+ */
+extern int32
+drv_watchdog_init(uint32 unit);
+
 
 #endif /* __DRV_WATCHDOG_H__ */
 

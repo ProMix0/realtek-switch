@@ -196,3 +196,17 @@ int otto_spi_flash_erase(struct spi_flash *flash, u32 offset,
 
 	return 0;
 }
+
+int sdk_spi_flash_chip_num(void) {
+	return FLASHI.num_chips;
+}
+
+/* Return size by Bytes */
+int sdk_spi_flash_chip_size(int chip_index) {
+    if(chip_index < FLASHI.num_chips)
+    	return (1<<FLASHI.size_per_chip);
+    else
+        return 0;
+}
+
+

@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 9764 $
- * $Date: 2010-05-21 19:03:35 +0800 (Fri, 21 May 2010) $
+ * $Revision: 80167 $
+ * $Date: 2017-06-28 16:18:46 +0800 (Wed, 28 Jun 2017) $
  *
  * Purpose : If the RTOS (Real-time Operation System) is not supported those kind
  *           of library, you can use the library functions.
@@ -26,40 +26,24 @@
 /*
  * Include Files
  */
-#include <common/rt_autoconf.h> 
-#if defined(CONFIG_SDK_KERNEL_LINUX) || defined(CONFIG_SDK_KERNEL_ECOS)
-  #define OS_LIB
-#endif
+#ifdef __BOOTLOADER__
+  #include <common.h>
+  #define osal_strncpy  strncpy
+  #define osal_memset   memset
+  #define osal_memcpy   memcpy
+  #define osal_memcmp   memcmp
+  #define osal_strcmp   strcmp
+  #define osal_strncmp  strncmp
+#elif defined(CONFIG_SDK_KERNEL_LINUX)
+  #if defined(__KERNEL__)
+    #include <linux/ctype.h>    /* for Kernel Space */
+    #include <linux/kernel.h>
+    #include <linux/string.h>
+  #else
+    #include <ctype.h>          /* for User Space */
+    #include <string.h>
+  #endif
 
-#if defined(OS_LIB) && defined(CONFIG_SDK_KERNEL_LINUX) && defined(__KERNEL__) 
-  #include <linux/ctype.h>    /* for Kernel Space */
-  #include <linux/kernel.h>
-  #include <linux/string.h>
-#else
-  #include <ctype.h>          /* for User Space */
-  #include <string.h>          
-#endif
-
-/*
- * Symbol Definition
- */
-
-
-/*
- * Data Declaration
- */
-
-/*
- * Macro Definition
- */
-
-/*
- * Function Declaration
- */
-
-#if defined(OS_LIB)
-
-  /* Re-definition to OS system call */
   #define osal_strlen   strlen
   #define osal_strcmp   strcmp
   #define osal_strcpy   strcpy
@@ -69,8 +53,14 @@
   #define osal_memset   memset
   #define osal_memcpy   memcpy
   #define osal_memcmp   memcmp
+  #define osal_strdup   strdup
+  #define osal_strncmp  strncmp
+  #define osal_strstr   strstr
+  #define osal_strtok   strtok
 
-#else
+#elif defined(CONFIG_SDK_OS_KERNEL_OTHER)
+
+
 /* Function Name:
  *      osal_strlen
  * Description:
@@ -122,6 +112,7 @@ extern int osal_strcmp(const char *pS1, const char *pS2);
  *      large enough.
  */
 extern char *osal_strcpy(char *pDst, const char *pSrc);
+extern char *osal_strncpy(char *dest, const char *src, unsigned int n);
 
 /* Function Name:
  *      osal_memset
@@ -171,16 +162,22 @@ extern void *osal_memcpy(void *pDst, const void *pSrc, unsigned int len);
  *      None
  * Return:
  *      0 - pMem1 and pMem2 match
- *      1 - pMem1 and pMem2 mismatch, the first n bytes of pMem1 is greater than 
+ *      1 - pMem1 and pMem2 mismatch, the first n bytes of pMem1 is greater than
  *          the first n bytes of pMem2, n = len
- *     -1 - pMem1 and pMem2 mismatch, the first n bytes of pMem1 is less than 
+ *     -1 - pMem1 and pMem2 mismatch, the first n bytes of pMem1 is less than
  *          the first n bytes of pMem2, n = len
  *     -2 - pMem1 or pMem2 is NULL
  * Note:
  *      None
  */
 extern int osal_memcmp(const void *pMem1, const void *pMem2, unsigned int len);
-#endif /* end of OS_LIB */
+
+
+extern int osal_strncmp(const char *s1, const char *s2, unsigned int n);
+
+#else
+
+#endif
 
 
 #endif /* __OSAL_LIB_H__ */

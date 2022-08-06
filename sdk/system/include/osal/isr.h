@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 6401 $
- * $Date: 2009-10-14 16:03:12 +0800 (Wed, 14 Oct 2009) $
+ * $Revision: 74779 $
+ * $Date: 2016-12-28 17:28:50 +0800 (Wed, 28 Dec 2016) $
  *
  * Purpose : Definition those APIs interface for separating OS depend system call.
  *           Let the RTK SDK call the layer and become OS independent SDK package.
@@ -88,6 +88,107 @@ osal_isr_register(uint32 dev_id, osal_isr_t fIsr, void *pIsr_param);
  */
 extern int32
 osal_isr_unregister(uint32 dev_id);
+
+/* Function Name:
+ *      osal_isr_disable_irq
+ * Description:
+ *      Disable IRQ interrupt.
+ * Input:
+ *      dev_id        - The device id defined in dev_config.h
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - isr register success.
+ *      RT_ERR_INPUT  - invalid input parameters.
+ * Note:
+ *      None
+ */
+extern int32
+osal_isr_disable_irq(uint32 dev_id);
+
+/* Function Name:
+ *      osal_isr_enable_irq
+ * Description:
+ *      Enable IRQ interrupt.
+ * Input:
+ *      dev_id        - The device id defined in dev_config.h
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - isr register success.
+ *      RT_ERR_INPUT  - invalid input parameters.
+ * Note:
+ *      None
+ */
+extern int32
+osal_isr_enable_irq(uint32 dev_id);
+
+/* Function Name:
+ *      osal_isr_disable_interrupt
+ * Description:
+ *      Disable Interrupt.
+ * Input:
+ *      None
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - isr register success.
+ *      RT_ERR_INPUT  - invalid input parameters.
+ * Note:
+ *      None
+ */
+extern int32
+osal_isr_disable_interrupt(void);
+
+/* Function Name:
+ *      osal_isr_enable_interrupt
+ * Description:
+ *      Enable interrupt.
+ * Input:
+ *      None
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - isr register success.
+ *      RT_ERR_INPUT  - invalid input parameters.
+ * Note:
+ *      None
+ */
+extern int32
+osal_isr_enable_interrupt(void);
+
+/* Function Name:
+ *      osal_isr_disable_interrupt_save
+ * Description:
+ *      Disable interrupt and save flags.
+ * Input:
+ *      flag - save interrupt status
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - isr register success.
+ * Note:
+ *      None
+ */
+extern int32
+osal_isr_disable_interrupt_save(unsigned long flag);
+
+/* Function Name:
+ *      osal_isr_enable_interrupt_restore
+ * Description:
+ *      Enable interrupt and restore flags.
+ * Input:
+ *      None
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - isr register success.
+ * Note:
+ *      None
+ */
+extern int32
+osal_isr_enable_interrupt_restore(unsigned long flag);
+
 
 #endif /* __OSAL_ISR_H__ */
 

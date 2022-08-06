@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 30055 $
- * $Date: 2012-06-19 15:33:08 +0800 (Tue, 19 Jun 2012) $
+ * $Revision: 92565 $
+ * $Date: 2018-09-26 14:34:20 +0800 (Wed, 26 Sep 2018) $
  *
  * Purpose : BSP APIs definition.
  *
@@ -40,7 +40,7 @@ typedef struct rtk_dev_s
     int32 irq;
 } rtk_dev_t;
 
-enum 
+enum
 {
     RTK_DEV_UART0 = 0,
     RTK_DEV_UART1,
@@ -52,10 +52,11 @@ enum
     RTK_DEV_NIC,
     RTK_DEV_SWCORE,
     RTK_DEV_GPIO_ABCD,
-#if defined(CONFIG_SDK_RTL8389) || defined(CONFIG_SDK_RTL8328)
-    RTK_DEV_GPIO_EFG,
-    RTK_DEV_RTC,
-#endif
+    RTK_DEV_TC2,
+    RTK_DEV_TC3,
+    RTK_DEV_TC4,
+    RTK_DEV_TC5,
+    RTK_DEV_TC6,
     RTK_DEV_MAX
 };
 

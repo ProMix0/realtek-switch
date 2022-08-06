@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 8999 $
- * $Date: 2010-04-12 15:42:36 +0800 (Mon, 12 Apr 2010) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : table service APIs in the SDK.
  *
@@ -24,16 +24,11 @@
 /*
  * Include Files
  */
-#if defined(CONFIG_SDK_RTL8389)
 #include <hal/chipdef/allmem.h>
-#endif
 
 /*
  * Data Declaration
  */
-#if defined(CONFIG_SDK_RTL8389)
-extern rtk_table_t *rtl8389_table_list[];
-#endif
 
 /*
  * Function Declaration
@@ -58,7 +53,7 @@ extern rtk_table_t *rtl8389_table_list[];
  * Note:
  *      1. The addr argument of RTL8389 PIE table is not continuous bits from
  *         LSB bits, we do one compiler option patch for this.
- *      2. If you don't use the RTL8389 chip, please turn off the "RTL8389" 
+ *      2. If you don't use the RTL8389 chip, please turn off the "RTL8389"
  *         definition symbol, then performance will be improved.
  */
 extern int32
@@ -88,7 +83,7 @@ table_read(
  * Note:
  *      1. The addr argument of RTL8389 PIE table is not continuous bits from
  *         LSB bits, we do one compiler option patch for this.
- *      2. If you don't use the RTL8389 chip, please turn off the "RTL8389" 
+ *      2. If you don't use the RTL8389 chip, please turn off the "RTL8389"
  *         definition symbol, then performance will be improved.
  */
 extern int32
@@ -285,5 +280,24 @@ table_size_get(
     uint32  unit,
     uint32  table,
     uint32  *pSize);
+
+/* Function Name:
+ *      table_find1
+ * Description:
+ *      Find this kind of table structure in this specified chip.
+ * Input:
+ *      unit  - unit id
+ *      table - table index
+ * Output:
+ *      None
+ * Return:
+ *      NULL      - Not found
+ *      Otherwise - Pointer of table structure that found
+ * Note:
+ *      None
+ */
+extern rtk_table_t *
+table_find (uint32 unit, uint32 table);
+
 
 #endif  /* __HAL_MAC_MEM_H__ */

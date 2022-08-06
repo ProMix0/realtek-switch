@@ -2,8 +2,8 @@
  * Copyright(c) Realtek Semiconductor Corporation, 2008
  * All rights reserved.
  *
- * $Revision: 33711 $
- * $Date: 2012-10-24 13:03:21 +0800 (Wed, 24 Oct 2012) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : Monitor Link fault status
  *

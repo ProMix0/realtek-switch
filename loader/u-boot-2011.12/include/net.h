@@ -422,6 +422,7 @@ extern void	NetSetHandler(rxhand_f *);	/* Set RX packet handler	*/
 extern void net_set_icmp_handler(rxhand_icmp_f *f); /* Set ICMP RX handler */
 extern void	NetSetTimeout(ulong, thand_f *);/* Set timeout handler		*/
 
+extern void NetInit(void);
 /* Transmit "NetTxPacket" */
 extern void	NetSendPacket(volatile uchar *, int);
 

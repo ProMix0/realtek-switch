@@ -82,9 +82,6 @@ fix_conf_files()
 	if egrep "^CONFIG_LOADER_UBOOT2011_12=y" .config > /dev/null; then
 		LOADERFULLDIR=u-boot-2011.12
 	fi
-	if egrep "^CONFIG_LOADER_TURNKEY=y" .config > /dev/null; then
-		LOADERFULLDIR=loader
-	fi
 
 	replace_line CONFIG_VENDOR= "CONFIG_VENDOR=$VENDOR"       .config
 	replace_line CONFIG_PRODUCT= "CONFIG_PRODUCT=$PRODUCT"    .config
@@ -120,7 +117,7 @@ for i in vendors/*/*/config.arch
 do
 	IFS=/
 	set -- $i
-	IFS=" 
+	IFS="
 	"
 	VDIR="`dirname $i`"
 	if [ -f "$VDIR/config.languages" ]
@@ -193,6 +190,7 @@ LOADERFULLDIR=$LOADERDIR
 SDKDIR="sdk"
 TURNKEYDIR="turnkey"
 LOADER_PATH="./u-boot-2011.12"
+LOADERCONF="u-boot"
 #############################################################################
 #
 # Now install the configs,  careful not dump on them unless they asked us to
@@ -239,7 +237,7 @@ if [ "$PASS" != "final" ]; then
 	 if egrep "^CONFIG_LOADER_UBOOT2011_12=y" .config > /dev/null; then
 		echo "UBOOT-2011.12!!!!!";
 		rm $LOADER_PATH;
-		ln -s $ROOTDIR/../../u-boot-2011.12/ $LOADER_PATH;
+		ln -s $ROOTDIR/../../loader/u-boot-2011.12/ $LOADER_PATH;
 		LOADER_CONFIG=$LOADER_PATH/.config
 #		PRELOADER_CONFIG=$LOADER_PATH/plr/release/soc.tcl
 #		PRELOADER_CONFIG=$LOADER_PATH/customer-default/soc.tcl
@@ -247,24 +245,8 @@ if [ "$PASS" != "final" ]; then
 	 if egrep "^CONFIG_LOADER_UBOOT=y" .config > /dev/null; then
 		echo "UBOOT!!!!!";
 		rm $LOADERDIR;
-		ln -s $ROOTDIR/../../u-boot/ $LOADERDIR;
+		ln -s $ROOTDIR/../../loader/u-boot/ $LOADERDIR;
 		LOADER_CONFIG=$LOADERDIR/.config
-	 fi
-	 if egrep "^CONFIG_LOADER_TURNKEY=y" .config > /dev/null; then
-		echo "LOADER!!!!!";
-		if egrep "^CONFIG_LOADER_TURNKEY_VENDOR=y" .config > /dev/null; then
-			ln -snf $ROOTDIR/../../$TURNKEYDIR/vendor/$VENDOR/$PRODUCT/loader $ROOTDIR/../../loader;
-		else
-			if egrep "^CONFIG_LOADER_TURNKEY_UBOOT=y" .config > /dev/null; then
-				ln -snf $ROOTDIR/../../u-boot $ROOTDIR/../../loader;
-			else
-				ln -snf $ROOTDIR/../../u-boot-2011.12 $ROOTDIR/../../loader;
-			fi
-		fi
-		rm -rf loader;
-		ln -s $ROOTDIR/../../loader/ loader;
-		LOADER_CONFIG=loader/.config;
-		cp $ROOTDIR/../../$TURNKEYDIR/vendor/$VENDOR/$PRODUCT/config.u-boot LOADER_CONFIG;
 	 fi
 
 	rm -f config.arch
@@ -274,7 +256,7 @@ if [ "$PASS" != "final" ]; then
 		if [ ! -f "vendors/$VENDOR/$PRODUCT/config.$LINUXDIR" ]; then
 			echo; echo; echo; echo
 			echo "*********************** NOTICE ****************************"
-			echo "There is no preset config for $LINUXDIR on platform $VENDOR/$PRODUCT." 
+			echo "There is no preset config for $LINUXDIR on platform $VENDOR/$PRODUCT."
 			echo "If you choose to continue you will have to setup a linux"
 			echo "config from scratch which is a very complex task."
 			echo "You will find it easier if you can copy a config.$LINUXDIR"
@@ -293,7 +275,7 @@ if [ "$PASS" != "final" ]; then
 		if [ ! -f "vendors/$VENDOR/$PRODUCT/config.$LOADERDIR" ]; then
 			echo; echo; echo; echo
 			echo "*********************** NOTICE ****************************"
-			echo "There is no preset config for $LOADERDIR on platform $VENDOR/$PRODUCT." 
+			echo "There is no preset config for $LOADERDIR on platform $VENDOR/$PRODUCT."
 			echo "If you choose to continue you will have to setup a loader"
 			echo "config from scratch which is a very complex task."
 			echo "You will find it easier if you can copy a config.$LOADERDIR"
@@ -303,7 +285,7 @@ if [ "$PASS" != "final" ]; then
 			echo "Type ^C to abort."
 			read dummy
 		else
-			cp "vendors/$VENDOR/$PRODUCT/config.$LOADERDIR" $LOADER_CONFIG
+			cp "vendors/$VENDOR/$PRODUCT/config.$LOADERCONF" $LOADER_CONFIG
 		fi
 		make oldconfig_loader
 	fi
@@ -312,7 +294,7 @@ if [ "$PASS" != "final" ]; then
 #		if [ ! -f "vendors/$VENDOR/$PRODUCT/config.$PRELOADER_CFG" ]; then
 #			echo; echo; echo; echo
 #			echo "*********************** NOTICE ****************************"
-#			echo "There is no preset config for $PRELOADER_CFG on platform $VENDOR/$PRODUCT." 
+#			echo "There is no preset config for $PRELOADER_CFG on platform $VENDOR/$PRODUCT."
 #			echo "If you choose to continue you will have to setup a loader"
 #			echo "config from scratch which is a very complex task."
 #			echo "You will find it easier if you can copy a config.$PRELOADER_CFG"
@@ -325,18 +307,14 @@ if [ "$PASS" != "final" ]; then
 #			cp -f "vendors/$VENDOR/$PRODUCT/config.$PRELOADER_CFG" $PRELOADER_CONFIG
 #		fi
 #	fi
-	
-	if [ ! -f $ROOTDIR/user/busybox-1.20.2/.config ] || var_isset CONFIG_DEFAULTS_OVERRIDE; then
-		cp "vendors/$VENDOR/$PRODUCT/config.busybox" $ROOTDIR/user/busybox-1.20.2/.config
-	fi	
 
 	if [ ! -f $SDK_CONFIG ] || var_isset CONFIG_DEFAULTS_OVERRIDE; then
 		cp "vendors/$VENDOR/$PRODUCT/config.$SDKDIR" $SDK_CONFIG
-	fi	
-	
+	fi
+
 	if [ ! -f $SYS_CONFIG ] || var_isset CONFIG_DEFAULTS_OVERRIDE; then
 		cp "vendors/$VENDOR/$PRODUCT/config.$TURNKEYDIR" $SYS_CONFIG
-	fi	
+	fi
 
 	#
 	# everything about modules is optional,  optional modules dir
@@ -369,7 +347,7 @@ if [ "$PASS" != "final" ]; then
 		else
 			echo; echo; echo; echo
 			echo "*********************** NOTICE ****************************"
-			echo "There is no preset config for applications on platform $VENDOR/$PRODUCT." 
+			echo "There is no preset config for applications on platform $VENDOR/$PRODUCT."
 			echo "If you choose to continue you will have to setup your"
 			echo "application config from scratch.  You will find it easier"
 			echo "if you can copy a config.vendor file from another platform"
@@ -419,7 +397,7 @@ if [ "$PASS" != "final" ]; then
 			else
 				echo; echo; echo; echo
 				echo "********************** NOTICE ***************************"
-				echo "There is no preset config for $LIBCBASEDIR on platform" 
+				echo "There is no preset config for $LIBCBASEDIR on platform"
 				echo "$VENDOR/$PRODUCT.  $LIBCBASEDIR cannot build without this."
 				echo "You should copy a config.$LIBCBASEDIR from another"
 				echo "target that is similar to yours to your chosen"
@@ -435,10 +413,11 @@ if [ "$PASS" != "final" ]; then
 
 	# and once after to clean up
 	fix_conf_files
+	sed -i "/CONFIG_SYS_CODEBASE/d" .config
 	if egrep "^CONFIG_PRODUCT" .config | egrep "SDK" > /dev/null; then \
         	echo "CONFIG_SYS_CODEBASE=SDK" >> .config;
 	else
-        	echo "CONFIG_SYS_CODEBASE=TURNKEY" >> .config;		
+        	echo "CONFIG_SYS_CODEBASE=TURNKEY" >> .config;
 	fi
 fi
 

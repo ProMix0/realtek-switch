@@ -2,30 +2,30 @@
  * Copyright(c) Realtek Semiconductor Corporation, 2008
  * All rights reserved.
  *
- * $Revision: 33711 $
- * $Date: 2012-10-24 13:03:21 +0800 (Wed, 24 Oct 2012) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
- * Purpose : Monitor Link status of each port 
+ * Purpose : Monitor Link status of each port
  *
- * Feature : 
+ * Feature :
  *
  */
-#ifndef __DAL_LINKMON_H__ 
+#ifndef __DAL_LINKMON_H__
 #define __DAL_LINKMON_H__
 
-/*  
- * Include Files 
+/*
+ * Include Files
  */
 #include <common/rt_type.h>
 #include <common/rt_error.h>
 #include <dal/dal_mapper.h>
 
-/* 
- * Symbol Definition 
+/*
+ * Symbol Definition
  */
 
-/* 
- * Data Declaration 
+/*
+ * Data Declaration
  */
 
 
@@ -33,158 +33,158 @@
  * Macro Definition
  */
 
-/* 
- * Function Declaration 
+/*
+ * Function Declaration
  */
 
 /* Module Name : */
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_init
- * Description: 
+ * Description:
  *      Initial Link Monitor component
- * Input:  
+ * Input:
  *      None
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_FAILED   - initialize fail
  *      RT_ERR_OK       - initialize success
- * Note: 
+ * Note:
  *      None
- */ 
+ */
 extern int32
 dal_linkMon_init(void);
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_devInit
- * Description: 
+ * Description:
  *      Initial Link Monitor component for each device
- * Input:  
+ * Input:
  *      unit            - unit id
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_FAILED   - initialize fail
  *      RT_ERR_OK       - initialize success
- * Note: 
+ * Note:
  *      None
- */ 
+ */
 extern int32
 dal_linkMon_devInit(uint32 unit);
 
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_register
- * Description: 
- *      Register callback function for link change notification 
- * Input:  
+ * Description:
+ *      Register callback function for link change notification
+ * Input:
  *      linkMon_callback    - callback function for link change
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_OK       - initialize success
  *      RT_ERR_FAILED   - initialize fail
  *      RT_ERR_NOT_INIT - The module is not initial
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
- * Note: 
+ * Note:
  *      None
- */ 
+ */
 extern int32
 dal_linkMon_register(rtk_port_linkMon_callback_t linkMon_callback);
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_enable
- * Description: 
+ * Description:
  *      Enable link monitor thread
- * Input:  
+ * Input:
  *      scan_interval_us        - scan interval in us.
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_OK       - initialize success
  *      RT_ERR_FAILED   - initialize fail
  *      RT_ERR_NOT_INIT - The module is not initial
  *      RT_ERR_OUT_OF_RANGE - scan interval is too small
  * Note:
  *      When enable link monitor thread, all link change interrupt will be handled by thread.
- */ 
+ */
 extern int32
 dal_linkMon_enable(uint32 scan_interval_us);
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_disable
- * Description: 
+ * Description:
  *      Disable link scan thread
- * Input:  
+ * Input:
  *      None.
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_OK       - initialize success
  *      RT_ERR_FAILED   - initialize fail
  *      RT_ERR_NOT_INIT - The module is not initial
- * Note: 
+ * Note:
  *      When disable link monitor thread, all link change interrupt will be callback to upper layer.
- */ 
+ */
 extern int32
 dal_linkMon_disable(void);
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_unregister
- * Description: 
- *      Unregister callback function for link change notification 
- * Input:  
+ * Description:
+ *      Unregister callback function for link change notification
+ * Input:
  *      linkMon_callback    - callback function for link change
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_OK       - initialize success
  *      RT_ERR_FAILED   - initialize fail
- * Note: 
+ * Note:
  *      None
- */ 
+ */
 extern int32
 dal_linkMon_unregister(rtk_port_linkMon_callback_t linkMon_callback);
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_swScanPorts_set
- * Description: 
+ * Description:
  *      Configure portmask of software linkscan for certain unit
- * Input:  
+ * Input:
  *      unit                - callback function for link change
  *      pSwScan_portmask    - portmask for software scan
- * Output: 
- *      None 
- * Return: 
+ * Output:
+ *      None
+ * Return:
  *      RT_ERR_OK           - initialize success
  *      RT_ERR_FAILED       - initialize fail
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_NOT_INIT     - The module is not initial
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
- * Note: 
+ * Note:
  *      None
- */ 
+ */
 extern int32
 dal_linkMon_swScanPorts_set(uint32 unit, rtk_portmask_t *pSwScan_portmask);
 
-/* Function Name: 
+/* Function Name:
  *      dal_linkMon_swScanPorts_get
- * Description: 
+ * Description:
  *      Get portmask of software linkscan for certain unit
- * Input:  
+ * Input:
  *      unit                - callback function for link change
- * Output: 
+ * Output:
  *      pSwScan_portmask    - portmask for software scan
- * Return: 
+ * Return:
  *      RT_ERR_OK           - initialize success
  *      RT_ERR_FAILED       - initialize fail
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_NOT_INIT     - The module is not initial
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
- * Note: 
+ * Note:
  *      None
- */ 
+ */
 extern int32
 dal_linkMon_swScanPorts_get(uint32 unit, rtk_portmask_t *pSwScan_portmask);
 

@@ -22,5 +22,10 @@ obj-$(CONFIG_MTD_NAND_TS7250)		+= ts7250.o
 obj-$(CONFIG_MTD_NAND_NANDSIM)		+= nandsim.o
 obj-$(CONFIG_MTD_NAND_CS553X)		+= cs553x_nand.o
 obj-$(CONFIG_MTD_NAND_NDFC)		+= ndfc.o
+obj-$(CONFIG_SDK_BSP_MTD_RTK_SPI_NAND)	+= rtk_spi_nand/
 
-nand-objs = nand_base.o nand_bbt.o
+ifeq ($(CONFIG_SDK_BSP_MTD_RTK_SPI_NAND),y)
+	nand-objs := nand_base.o nand_bbt.o
+else
+    nand-objs = nand_base.o nand_bbt.o
+endif

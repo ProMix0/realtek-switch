@@ -70,7 +70,9 @@ obj-$(CONFIG_MTD_PLATRAM)	+= plat-ram.o
 obj-$(CONFIG_MTD_OMAP_NOR)	+= omap_nor.o
 obj-$(CONFIG_MTD_MTX1)		+= mtx-1_flash.o
 obj-$(CONFIG_MTD_TQM834x)	+= tqm834x.o
+obj-$(CONFIG_SDK_BSP_MTD_COMMON)	+= rtk_flash_common.o
 obj-$(CONFIG_SDK_BSP_MTD_SPIS)	+= rtk_spi_flash_sio.o
 obj-$(CONFIG_SDK_BSP_MTD_SPIM)	+= rtk_spi_flash_mio.o
 obj-$(CONFIG_SDK_BSP_MTD_NOR)	+= rtk_nor_flash.o
+obj-$(CONFIG_SDK_BSP_MTD_NORSF_G3)	+= rtk_norsf_g3/
 

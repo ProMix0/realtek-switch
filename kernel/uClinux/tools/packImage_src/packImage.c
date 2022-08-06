@@ -69,7 +69,13 @@ int fillImage(image_region_t *head, char *filename){
 	uint32 read_bytes;
 	uint32 offset;
 	image_region_t *iter;
-	unsigned char buf[READ_BUFF_SIZE];
+	unsigned char *buf;
+
+	buf = (char *) malloc(READ_BUFF_SIZE);
+	if( NULL==buf ){
+		printf("malloc fail for %s\n", __FUNCTION__);
+		return -1;
+	}
 
 	if( NULL==head ){
 		iter = &region_h;
@@ -109,6 +115,9 @@ int fillImage(image_region_t *head, char *filename){
 		close(fd);
 	}
 
+	free(buf);
+
+	return 0;
 }
 
 // No error check

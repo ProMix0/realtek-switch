@@ -2,8 +2,8 @@
  * Copyright(c) Realtek Semiconductor Corporation, 2008
  * All rights reserved.
  *
- * $Revision: 27747 $
- * $Date: 2012-04-05 14:08:35 +0800 (Thu, 05 Apr 2012) $
+ * $Revision: 74911 $
+ * $Date: 2016-12-30 17:48:29 +0800 (Fri, 30 Dec 2016) $
  *
  * Purpose :
  *
@@ -18,8 +18,6 @@
  * Include Files
  */
 #include <rtk_type.h>
-#include <rtk/drv/rtl8231/rtl8231_drv.h>
-#include <rtk/drv/gpio/gpio.h>
 
 
 /*
@@ -36,6 +34,7 @@
 #define RTL8332M_CHIP_ID    (0x83326800)
 #define RTL8380M_CHIP_ID    (0x83806800)
 #define RTL8382M_CHIP_ID    (0x83826800)
+#define RTL8381M_CHIP_ID    (0x83816800)
 
 typedef enum rtk_chip_e {       /* sorted by family */
     RTK_CHIP_NONE = 0,
@@ -53,19 +52,6 @@ typedef enum rtk_chip_e {       /* sorted by family */
     RTK_CHIP_RTL8218B,
     RTK_CHIP_RTL8218C,
     RTK_CHIP_RTL8218FB,
-    RTK_CHIP_RTL8329,
-    RTK_CHIP_RTL8329M,
-    RTK_CHIP_RTL8377,
-    RTK_CHIP_RTL8389,
-    RTK_CHIP_RTL8389M,
-    RTK_CHIP_RTL8389L,
-    RTK_CHIP_RTL8389LM,
-    RTK_CHIP_RTL8328_8214F,
-    RTK_CHIP_RTL8328_8214FB,
-    RTK_CHIP_RTL8328_8212F,
-    RTK_CHIP_RTL8328M,  /* Package: EDHS-PBGA388 */
-    RTK_CHIP_RTL8328S,  /* Package: EDHS-PBGA388 */
-    RTK_CHIP_RTL8328L,  /* Package: LQFP216 EPAD */
     RTK_CHIP_RTL8352M,
     RTK_CHIP_RTL8353M,
     RTK_CHIP_RTL8391M,

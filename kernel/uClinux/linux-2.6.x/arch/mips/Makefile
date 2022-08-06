@@ -164,37 +164,32 @@ libs-$(CONFIG_SIBYTE_CFE)	+= arch/mips/sibyte/cfe/
 #
 # Realtek 8390 Targets
 #
-core-$(CONFIG_RTL8390)          += arch/mips/realtek/rtl8390/
-cflags-$(CONFIG_RTL8390)        += -Iinclude/asm-mips/mach-realtek/rtl8390 -D__linux__ -fno-builtin
-load-$(CONFIG_RTL8390)          += 0xffffffff80000000
-
-#
-# Realtek 8389 Targets
-#
-core-$(CONFIG_RTL8389)		+= arch/mips/realtek/rtl8389/
-cflags-$(CONFIG_RTL8389)	+= -Iinclude/asm-mips/mach-realtek/rtl8389 -D__linux__ -fno-builtin
-load-$(CONFIG_RTL8389)		+= 0xffffffff80000000
-
-#
-# Realtek 8328 Targets
-#
-core-$(CONFIG_RTL8328)          += arch/mips/realtek/rtl8328/
-cflags-$(CONFIG_RTL8328)        += -Iinclude/asm-mips/mach-realtek/rtl8328 -D__linux__ -fno-builtin
-load-$(CONFIG_RTL8328)          += 0xffffffff80000000
+# core-$(CONFIG_RTL8390)          += arch/mips/realtek/rtl8390/
+# cflags-$(CONFIG_RTL8390)        += -Iinclude/asm-mips/mach-realtek/rtl8390 -D__linux__ -fno-builtin
+# load-$(CONFIG_RTL8390)          += 0xffffffff80000000
 
 #
 # Realtek 8380 Targets
 #
-core-$(CONFIG_RTL8380)          += arch/mips/realtek/rtl8380/
-cflags-$(CONFIG_RTL8380)        += -Iinclude/asm-mips/mach-realtek/rtl8380 -D__linux__ -fno-builtin
-load-$(CONFIG_RTL8380)          += 0xffffffff80000000
+# core-$(CONFIG_RTL8380)          += arch/mips/realtek/rtl8380/
+# cflags-$(CONFIG_RTL8380)        += -Iinclude/asm-mips/mach-realtek/rtl8380 -D__linux__ -fno-builtin
+# load-$(CONFIG_RTL8380)          += 0xffffffff80000000
 
 #
 # Realtek RTK_UNIVERSAL_BSP Targets
 #
-core-y          += arch/mips/realtek/rtl83xx-universal-bsp/
-cflags-y        += -Iinclude/asm-mips/mach-realtek/rtl83xx-universal-bsp -D__linux__ -fno-builtin
-load-y          += 0xffffffff80000000
+# core-y          += arch/mips/realtek/rtl83xx-universal-bsp/
+# cflags-y        += -Iinclude/asm-mips/mach-realtek/rtl83xx-universal-bsp -D__linux__ -fno-builtin
+# load-y          += 0xffffffff80000000
+# load-y          += 0x80000000
+
+#
+# Realtek RTK_UNIVERSAL_BSP Targets
+#
+core-y          += arch/mips/realtek/rtlSwitch-universal-bsp/
+cflags-y        += -Iinclude/asm-mips/mach-realtek/rtlSwitch-universal-bsp -D__linux__ -fno-builtin
+# load-y          += 0xffffffff80000000
+load-y          += 0x80000000
 
 #
 # Acer PICA 61, Mips Magnum 4000 and Olivetti M700.

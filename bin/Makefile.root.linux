@@ -1,0 +1,53 @@
+OS_TYPE := linux
+KERNEL_DIR := kernel
+LOADER_DIR := u-boot
+SDK_DIR := sdk
+BIN_DIR := bin
+DIFF_LOG := $(OS_TYPE)_diff.log
+
+.PHONY : all loader both menuconfig clean loaderclean distclean
+
+all:
+	make -C $(KERNEL_DIR)/$(OS_TYPE)
+
+loader:
+	make -C $(LOADER_DIR)
+
+both: loader all	
+
+menuconfig:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) menuconfig
+
+sdkconfig:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) sdk_menuconfig
+
+clean:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) clean
+
+loaderclean:
+	make -C $(LOADER_DIR) clean
+
+distclean:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) distclean
+	make -C $(LOADER_DIR) distclean
+
+svnup:
+	cd $(SDK_DIR) && svn up
+	cd $(LOADER_DIR) && svn up
+	cd $(KERNEL_DIR)/$(OS_TYPE) && svn up
+	@echo "SVN update $(SDK_DIR), $(LOADER_DIR) $(KERNEL_DIR)/$(OS_TYPE) done!"
+
+svndiff:
+	cd $(SDK_DIR) && svn diff > ../$(DIFF_LOG)
+	cd $(LOADER_DIR) && svn diff >> ../$(DIFF_LOG)
+	cd $(KERNEL_DIR)/$(OS_TYPE) && svn diff >> ../../$(DIFF_LOG)
+	@echo "svn diff start["
+	@cat $(DIFF_LOG)
+	@echo "]svn diff end"
+	@echo "SVN diff $(SDK_DIR), $(LOADER_DIR) $(KERNEL_DIR)/$(OS_TYPE) done!"
+release:
+	find . -name .svn | xargs rm -rf
+	$(BIN_DIR)/sdk_release.sh $(OS_TYPE)
+	rm -rf $(BIN_DIR)
+	@echo "Software release package is done!"
+

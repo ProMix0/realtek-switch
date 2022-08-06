@@ -1,21 +1,21 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 9758 $
- * $Date: 2010-05-21 17:11:12 +0800 (Fri, 21 May 2010) $
+ * $Revision: 89137 $
+ * $Date: 2018-06-13 15:41:06 +0800 (Wed, 13 Jun 2018) $
  *
  * Purpose : Definition those APIs interface for separating OS depend system call.
  *           Let the RTK SDK call the layer and become OS independent SDK package.
  *
- * Feature : 
+ * Feature :
  *
  */
 
@@ -25,46 +25,48 @@
 /*
  * Include Files
  */
-#include <common/rt_autoconf.h>
+#ifdef __BOOTLOADER__
+  #ifdef __UBOOT__
+    #include <common.h>
+    #include <exports.h>
+  #endif
+#else
+  #include <common/rt_autoconf.h>
+#endif
+
 #include <common/type.h>
 
 /*
  * Symbol Definition
  */
-#if defined(CONFIG_SDK_KERNEL_ECOS) || defined(CONFIG_SDK_KERNEL_LINUX)
-  #define OS_PRINT
-#endif
+#ifdef __BOOTLOADER__
 
-#if defined(OS_PRINT)
-  #if defined(CONFIG_SDK_KERNEL_ECOS)
-    #include <cyg/infra/diag.h>  
-    #define osal_printf     diag_printf
-  #elif defined(CONFIG_SDK_KERNEL_LINUX) && defined(__KERNEL__)
-    #include <linux/kernel.h>  /* for Kernel Space */
-    #define osal_printf     printk
-  #elif defined(CONFIG_SDK_KERNEL_LINUX)
-    #include <stdarg.h>
-    #include <stdio.h>         /* for User Space */
-    #define osal_printf     printf
-  #endif
+  #define osal_printf                                   printf
+  #define osal_sprintf(_buf, _fmt, args...)             sprintf((char *)_buf, _fmt, ##args)
+  #define osal_snprintf(_buf, _size, _fmt, args...)     snprintf((char *)_buf, _size, _fmt, ##args)
 
-#define osal_sprintf    sprintf
-#define osal_sscanf     sscanf
-#define osal_strtol     strtol
+#elif defined(__KERNEL__)
 
-#else
+  #include <linux/kernel.h>
+  #define osal_printf                                   printk
+  #define osal_sprintf(_buf, _fmt, args...)             sprintf((char *)_buf, _fmt, ##args)
+  #define osal_snprintf(_buf, _size, _fmt, args...)     snprintf((char *)_buf, _size, _fmt, ##args)
+  #define osal_vsnprintf(str, size, format, ap)         vsnprintf((char *)str, (size_t)size, (const char *)format,(va_list)ap)
+  #define osal_sscanf                                   sscanf
+  #define osal_strtol                                   strtol
 
-/*
- * Data Declaration
- */
+#elif defined(CONFIG_SDK_KERNEL_LINUX)
 
-/*
- * Macro Definition
- */
+  #include <stdio.h>
+  #define osal_printf                                   printf
+  #define osal_sprintf(_buf, _fmt, args...)             sprintf((char *)_buf, _fmt, ##args)
+  #define osal_snprintf(_buf, _size, _fmt, args...)     snprintf((char *)_buf, _size, _fmt, ##args)
+  #define osal_vsnprintf(str, size, format, ap)         vsnprintf((char *)str, (size_t)size, (const char *)format,(va_list)ap)
+  #define osal_sscanf                                   sscanf
+  #define osal_strtol                                   strtol
 
-/*
- * Function Declaration
- */
+#else //CONFIG_SDK_OS_KERNEL_OTHER
+
 
 /* Function Name:
  *      osal_printf
@@ -75,12 +77,17 @@
  * Output:
  *      None
  * Return:
- *      Upon successful return, the function returns the number of 
+ *      Upon successful return, the function returns the number of
  *      characters printed.
  * Note:
  *      None
  */
-extern int32 osal_printf(uint8 *pFmt, ...);
+extern int32 osal_printf(char *pFmt, ...);
+extern int osal_sprintf(char *str, const char *format, ...);
+extern int osal_snprintf(char *str, unsigned int size, const char *format, ...);
+extern int osal_vsnprintf(char *str, unsigned int size, const char *format, char * ap);
+extern int osal_sscanf(const char *str, const char *format, ...);
+extern long int osal_strtol(const char *nptr, char **endptr, int base);
 #endif
 
 #endif /* __OSAL_PRINT_H__ */

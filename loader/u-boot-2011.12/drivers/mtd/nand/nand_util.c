@@ -514,7 +514,6 @@ int nand_write_skip_bad(nand_info_t *nand, loff_t offset, size_t *length,
 		*length = 0;
 		return -EINVAL;
 	}
-	printk("%s(%d):\n",__FUNCTION__,__LINE__);
 
 	if (!(flags & WITH_YAFFS_OOB)) {
 
@@ -529,7 +528,6 @@ int nand_write_skip_bad(nand_info_t *nand, loff_t offset, size_t *length,
 		return rval;
 	}
 	}
-	printk("%s(%d):\n",__FUNCTION__,__LINE__);
 
 	while (left_to_write > 0) {
 		size_t block_offset = offset & (nand->erasesize - 1);

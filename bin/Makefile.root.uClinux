@@ -1,0 +1,71 @@
+PRODUCT_VERSION := 3.0.0
+PRODUCT_NAME    := $(PRODUCT_VERSION)
+
+OS_TYPE := uClinux
+KERNEL_DIR := kernel
+LOADER_DIR := u-boot
+SDK_DIR := sdk
+TURNKEY_DIR := turnkey
+BIN_DIR := bin
+DIFF_LOG := $(OS_TYPE)_diff.log
+
+export PRODUCT_NAME
+.PHONY : all loader both menuconfig clean loaderclean distclean
+
+all:
+	make -C $(KERNEL_DIR)/$(OS_TYPE)
+
+loader:
+	make -C $(LOADER_DIR)
+
+both: loader all	
+
+final:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) final
+
+menuconfig:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) menuconfig
+
+sdkconfig:
+	make -C $(SDK_DIR)/config menuconfig
+
+sysconfig:
+	make -C $(TURNKEY_DIR)/config menuconfig
+
+devmod:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) devmod
+
+clean:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) clean
+
+devclean:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) devclean
+
+loaderclean:
+	make -C $(LOADER_DIR) clean
+
+distclean:
+	make -C $(KERNEL_DIR)/$(OS_TYPE) distclean
+
+svnup:
+	cd $(TURNKEY_DIR) && svn up
+	cd $(SDK_DIR) && svn up
+	cd $(LOADER_DIR) && svn up
+	cd $(KERNEL_DIR)/$(OS_TYPE) && svn up
+	@echo "SVN update $(TURNKEY_DIR) $(SDK_DIR), $(LOADER_DIR) $(KERNEL_DIR)/$(OS_TYPE) done!"
+
+svndiff:
+	cd $(TURNKEY_DIR) && svn diff > ../$(DIFF_LOG)
+	cd $(SDK_DIR) && svn diff > ../$(DIFF_LOG)
+	cd $(LOADER_DIR) && svn diff >> ../$(DIFF_LOG)
+	cd $(KERNEL_DIR)/$(OS_TYPE) && svn diff >> ../../$(DIFF_LOG)
+	@echo "svn diff start["
+	@cat $(DIFF_LOG)
+	@echo "]svn diff end"
+	@echo "SVN diff $(TURNKEY_DIR) $(SDK_DIR), $(LOADER_DIR) $(KERNEL_DIR)/$(OS_TYPE) done!"
+release:
+	find . -name .svn | xargs rm -rf
+	$(BIN_DIR)/sdk_release.sh $(OS_TYPE)
+	rm -rf $(BIN_DIR)
+	@echo "Software release package is done!"
+

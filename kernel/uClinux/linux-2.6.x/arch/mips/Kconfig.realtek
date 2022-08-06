@@ -7,11 +7,6 @@ menu "Realtek software solution"
 choice
 	prompt "System chip selection"
 
-config RTL8328
-	bool "RTL8328"
-	help
-	  Select the option to build RTL8328-based solution.
-
 config RTL8380
 	bool "RTL8380"
 	help

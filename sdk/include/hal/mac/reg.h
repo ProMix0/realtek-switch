@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 50086 $
- * $Date: 2014-08-12 15:16:36 +0800 (Tue, 12 Aug 2014) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : register service APIs in the SDK.
  *
@@ -41,10 +41,6 @@ typedef int32 (*model_reg_array_read_callback_t)(uint32 unit, uint32 reg, int32 
 /*
  * Data Declaration
  */
-#if defined(CONFIG_SDK_RTL8389)
-extern rtk_reg_t rtl8389_reg_list[];
-#endif
-
 typedef struct rtk_reg_info_s
 {
     uint32 offset;          /* offset address */
@@ -232,7 +228,7 @@ reg_field_write(
  * Note:
  *      None
  */
-extern int32 
+extern int32
 reg_idx2Addr_get(uint32 unit, uint32 reg, uint32 *pAddr);
 
 
@@ -252,7 +248,7 @@ reg_idx2Addr_get(uint32 unit, uint32 reg, uint32 *pAddr);
  * Note:
  *      None
  */
-extern int32 
+extern int32
 reg_idxMax_get(uint32 unit, uint32 *pMax);
 
 
@@ -409,7 +405,7 @@ reg_array_field_write1toClear(
  * Note:
  *      None
  */
-extern int32 
+extern int32
 reg_info_get(uint32 unit, uint32 reg, rtk_reg_info_t *pData);
 
 #if defined(CONFIG_SDK_DUMP_REG_WITH_NAME)

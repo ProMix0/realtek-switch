@@ -53,6 +53,8 @@ endif
 
 # RTK Software Directory 
 obj-$(CONFIG_SDK_DRIVER_COMPILE) += switch/
+
+ifeq ($(CONFIG_SYS_CODEBASE), TURNKEY)
 obj-$(CONFIG_SYS_PROTO_L2G) += switch/
 obj-$(CONFIG_SYS_PLAT_LXVLAN) += switch/net/core/vlan/
-
+endif

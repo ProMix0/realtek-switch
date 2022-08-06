@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp.
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
@@ -9,8 +9,8 @@
  * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
  * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 53341 $
- * $Date: 2014-11-25 15:16:04 +0800 (Tue, 25 Nov 2014) $
+ * $Revision: 96036 $
+ * $Date: 2019-03-27 21:57:46 +0800 (Wed, 27 Mar 2019) $
  *
  * Purpose : MIIM service APIs in the SDK.
  *
@@ -27,439 +27,12 @@
 #include <common/rt_type.h>
 #include <rtk/port.h>
 #include <rtk/diag.h>
+#include <hal/chipdef/chipdef.h>
+#include <hal/phy/phydef.h>
 
 /*
  * Function Declaration
  */
-
-/* Function Name:
- *      hal_miim_read
- * Description:
- *      Get PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      page    - PHY page
- *      phy_reg - PHY register
- * Output:
- *      pData   - pointer buffer of read data
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_read(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      page,
-    uint32      phy_reg,
-    uint32      *pData);
-
-/* Function Name:
- *      hal_miim_write
- * Description:
- *      Set PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      page    - PHY page
- *      phy_reg - PHY register
- *      data    - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_write(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      page,
-    uint32      phy_reg,
-    uint32      data);
-
-/* Function Name:
- *      hal_miim_park_read
- * Description:
- *      Get PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      page    - PHY page
- *      parkPage    - PHY park page
- *      phy_reg - PHY register
- * Output:
- *      pData   - pointer buffer of read data
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_park_read(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      page,
-    uint32      parkPage,
-    uint32      phy_reg,
-    uint32      *pData);
-
-/* Function Name:
- *      hal_miim_park_write
- * Description:
- *      Set PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      page    - PHY page
- *      parkPage    - PHY park page
- *      phy_reg - PHY register
- *      data    - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_park_write(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      page,
-    uint32      parkPage,
-    uint32      phy_reg,
-    uint32      data);
-
-/* Function Name:
- *      hal_miim_portmask_write
- * Description:
- *      Set PHY registers in those portmask.
- * Input:
- *      unit     - unit id
- *      portmask - portmask
- *      page     - PHY page
- *      phy_reg  - PHY register
- *      data     - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. portmask valid range is bit 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_portmask_write(
-    uint32          unit,
-    rtk_portmask_t  portmask,
-    uint32          page,
-    uint32          phy_reg,
-    uint32          data);
-
-/* Function Name:
- *      hal_miim_broadcast_write
- * Description:
- *      Set PHY registers with broadcast mechanism.
- * Input:
- *      unit    - unit id
- *      page    - PHY page
- *      phy_reg - PHY register
- *      data    - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. page valid range is 0 ~ 31
- *      2. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_broadcast_write(
-    uint32      unit,
-    uint32      page,
-    uint32      phy_reg,
-    uint32      data);
-
-/* Function Name:
- *      hal_miim_extParkPage_read
- * Description:
- *      Get PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      mainPage    - main page id
- *      extPage     - extension page id
- *      parkPage    - parking page id
- *      phy_reg - PHY register
- * Output:
- *      pData   - pointer buffer of read data
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_extParkPage_read(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      mainPage,
-    uint32      extPage,
-    uint32      parkPage,
-    uint32      phy_reg,
-    uint32      *pData);
-
-/* Function Name:
- *      hal_miim_extParkPage_write
- * Description:
- *      Set PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      mainPage    - main page id
- *      extPage     - extension page id
- *      parkPage    - parking page id
- *      phy_reg - PHY register
- *      data    - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_extParkPage_write(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      mainPage,
-    uint32      extPage,
-    uint32      parkPage,
-    uint32      phy_reg,
-    uint32      data);
-
-/* Function Name:
- *      hal_miim_extParkPage_portmask_write
- * Description:
- *      Set PHY registers in those portmask.
- * Input:
- *      unit     - unit id
- *      portmask - portmask
- *      mainPage    - main page id
- *      extPage     - extension page id
- *      parkPage    - parking page id
- *      phy_reg  - PHY register
- *      data     - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. portmask valid range is bit 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_extParkPage_portmask_write(
-    uint32          unit,
-    rtk_portmask_t  portmask,
-    uint32          mainPage,
-    uint32          extPage,
-    uint32          parkPage,
-    uint32          phy_reg,
-    uint32          data);
-
-/* Function Name:
- *      hal_miim_mmd_read
- * Description:
- *      Get PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      mmdAddr - mmd device address
- *      mmdReg  - mmd reg id
- * Output:
- *      pData   - pointer buffer of read data
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_mmd_read(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      mmdAddr,
-    uint32      mmdReg,
-    uint32      *pData);
-
-/* Function Name:
- *      hal_miim_mmd_write
- * Description:
- *      Set PHY registers.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      mainPage    - main page id
- *      extPage     - extension page id
- *      parkPage    - parking page id
- *      phy_reg - PHY register
- *      data    - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. port valid range is 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_mmd_write(
-    uint32      unit,
-    rtk_port_t  port,
-    uint32      mmdAddr,
-    uint32      mmdReg,
-    uint32      data);
-
-/* Function Name:
- *      hal_miim_mmd_portmask_write
- * Description:
- *      Set PHY registers in those portmask.
- * Input:
- *      unit     - unit id
- *      portmask - portmask
- *      mmdAddr  - mmd device address
- *      mmdReg   - mmd reg id
- *      data     - write data
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      1. portmask valid range is bit 0 ~ 27
- *      2. page valid range is 0 ~ 31
- *      3. phy_reg valid range is 0 ~ 31
- */
-extern int32
-hal_miim_mmd_portmask_write(
-    uint32          unit,
-    rtk_portmask_t  portmask,
-    uint32          mmdAddr,
-    uint32          mmdReg,
-    uint32          data);
-
-/* Function Name:
- *      hal_miim_pollingEnable_get
- * Description:
- *      Get the mac polling PHY status of the specified port.
- * Input:
- *      unit     - unit id
- *      port     - port id
- * Output:
- *      pEnabled - pointer buffer of mac polling PHY status
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      None
- */
-extern int32
-hal_miim_pollingEnable_get(
-    uint32          unit,
-    rtk_port_t      port,
-    rtk_enable_t    *pEnabled);
-
-/* Function Name:
- *      hal_miim_pollingEnable_set
- * Description:
- *      Set the mac polling PHY status of the specified port.
- * Input:
- *      unit    - unit id
- *      port    - port id
- *      enabled - mac polling PHY status
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      None
- */
-extern int32
-hal_miim_pollingEnable_set(
-    uint32          unit,
-    rtk_port_t      port,
-    rtk_enable_t    enabled);
-
-/* Function Name:
- *      hal_miim_globalPollingEnable_get
- * Description:
- *      Get the global mac polling PHY status.
- * Input:
- *      unit     - unit id
- * Output:
- *      pEnabled - pointer buffer of mac polling PHY status
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      None
- */
-extern int32
-hal_miim_globalPollingEnable_get(
-    uint32          unit,
-    rtk_enable_t    *pEnabled);
-
-/* Function Name:
- *      hal_miim_globalPollingEnable_set
- * Description:
- *      Set the global mac polling PHY status.
- * Input:
- *      unit    - unit id
- *      enabled - mac polling PHY status
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK     - OK
- *      RT_ERR_FAILED - Failed
- * Note:
- *      None
- */
-extern int32
-hal_miim_globalPollingEnable_set(
-    uint32          unit,
-    rtk_enable_t    enabled);
 
 /* Function Name:
  *      phy_media_get
@@ -510,6 +83,7 @@ phy_media_set(uint32 unit, rtk_port_t port, rtk_port_media_t media);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -529,6 +103,7 @@ phy_autoNegoEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -547,6 +122,7 @@ phy_autoNegoEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -566,6 +142,7 @@ phy_autoNegoAbility_get(uint32 unit, rtk_port_t port, rtk_port_phy_ability_t *pA
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -584,11 +161,12 @@ phy_autoNegoAbility_set(uint32 unit, rtk_port_t port, rtk_port_phy_ability_t *pA
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
-phy_duplex_get(uint32 unit, rtk_port_t port, uint32 *pDuplex);
+phy_duplex_get(uint32 unit, rtk_port_t port, rtk_port_duplex_t *pDuplex);
 
 
 /* Function Name:
@@ -604,11 +182,12 @@ phy_duplex_get(uint32 unit, rtk_port_t port, uint32 *pDuplex);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
-phy_duplex_set(uint32 unit, rtk_port_t port, uint32 duplex);
+phy_duplex_set(uint32 unit, rtk_port_t port, rtk_port_duplex_t duplex);
 
 /* Function Name:
  *      phy_speed_get
@@ -622,11 +201,12 @@ phy_duplex_set(uint32 unit, rtk_port_t port, uint32 duplex);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
-phy_speed_get(uint32 unit, rtk_port_t port, uint32 *pSpeed);
+phy_speed_get(uint32 unit, rtk_port_t port, rtk_port_speed_t *pSpeed);
 
 
 /* Function Name:
@@ -642,11 +222,12 @@ phy_speed_get(uint32 unit, rtk_port_t port, uint32 *pSpeed);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
-phy_speed_set(uint32 unit, rtk_port_t port, uint32 speed);
+phy_speed_set(uint32 unit, rtk_port_t port, rtk_port_speed_t speed);
 
 /* Function Name:
  *      phy_enable_set
@@ -661,6 +242,7 @@ phy_speed_set(uint32 unit, rtk_port_t port, uint32 speed);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -684,6 +266,7 @@ phy_enable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_NOT_FINISH   - RTCT not finish. Need to wait a while.
  *      RT_ERR_TIMEOUT      - RTCT test timeout in this port.
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -703,6 +286,7 @@ phy_rtctResult_get(uint32 unit, rtk_port_t port, rtk_rtctResult_t *pRtctResult);
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
  *      RT_ERR_CHIP_NOT_SUPPORTED - chip not supported
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -723,6 +307,7 @@ phy_rtct_start(uint32 unit, rtk_port_t port);
  *      RT_ERR_FAILED
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_PORT_ID      - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -744,6 +329,7 @@ phy_greenEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_FAILED
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_PORT_ID      - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -765,6 +351,7 @@ phy_greenEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_PORT_ID      - invalid port id
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -787,6 +374,7 @@ phy_eeeEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_PORT_ID  - invalid port id
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -808,6 +396,7 @@ phy_eeeEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_PORT_ID      - invalid port id
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      Following value is valid
  *      - PORT_CROSSOVER_MODE_AUTO
@@ -833,6 +422,7 @@ phy_crossOverMode_get(uint32 unit, rtk_port_t port, rtk_port_crossOver_mode_t *p
  *      RT_ERR_UNIT_ID - invalid unit id
  *      RT_ERR_PORT_ID - invalid port id
  *      RT_ERR_INPUT   - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      Following value is valid
  *      - PORT_CROSSOVER_MODE_AUTO
@@ -858,6 +448,7 @@ phy_crossOverMode_set(uint32 unit, rtk_port_t port, rtk_port_crossOver_mode_t mo
  *      RT_ERR_PORT_ID      - invalid port id
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
  *      RT_ERR_PHY_FIBER_LINKUP - This feature is not supported in this mode
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      Following value is valid
  *      - PORT_CROSSOVER_STATUS_MDI
@@ -878,6 +469,7 @@ phy_crossOverStatus_get(uint32 unit, rtk_port_t port, rtk_port_crossOver_status_
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - Failed
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      1. fiber media type value is as following:
  *      - PORT_FIBER_MEDIA_1000
@@ -900,6 +492,7 @@ phy_fiber_media_get(uint32 unit, rtk_port_t port, rtk_port_fiber_media_t *pMedia
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - Failed
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      1. fiber media type value is as following:
  *      - PORT_FIBER_MEDIA_1000
@@ -922,6 +515,7 @@ phy_fiber_media_set(uint32 unit, rtk_port_t port, rtk_port_fiber_media_t media);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -942,6 +536,7 @@ phy_linkDownPowerSavingEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pE
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -961,6 +556,7 @@ phy_linkDownPowerSavingEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t ena
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -980,6 +576,7 @@ phy_broadcastEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  * Return:
  *      RT_ERR_OK     - OK
  *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -999,6 +596,7 @@ phy_broadcastID_set(uint32 unit, rtk_port_t port, uint32 broadcastID);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1019,6 +617,7 @@ phy_gigaLiteEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1040,6 +639,7 @@ phy_gigaLiteEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_PORT_ID      - invalid port id
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1062,6 +662,7 @@ phy_eeepEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_PORT_ID  - invalid port id
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1085,33 +686,12 @@ phy_eeepEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_PORT_ID  - invalid port id
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
 phy_patch_set(uint32 unit, rtk_port_t port);
-
-/* Function Name:
- *      hal_mac_serdes_rst
- * Description:
- *      Reset MAC serdes.
- * Input:
- *      unit   - unit id
- *      sds_no   - serdes id
- * Output:
- *      None
- * Return:
- *      RT_ERR_OK
- *      RT_ERR_FAILED
- *      RT_ERR_NOT_INIT - The module is not initial
- *      RT_ERR_UNIT_ID  - invalid unit id
- *      RT_ERR_OUT_OF_RANGE  - invalid port id
- *      RT_ERR_INPUT    - invalid input parameter
- * Note:
- *      None
- */
-extern int32
-hal_mac_serdes_rst(uint32 unit, uint32 sds_no);
 
 /* Function Name:
  *      phy_chk_rst_status
@@ -1125,7 +705,7 @@ hal_mac_serdes_rst(uint32 unit, uint32 sds_no);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
- *      RT_ERR_CHIP_NOT_SUPPORTED    - PHY doesn't support this feature
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1145,6 +725,7 @@ phy_chk_rst_status(uint32 unit, rtk_port_t port, uint32 * status);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1165,6 +746,7 @@ phy_fiberDownSpeedEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1184,6 +766,7 @@ phy_fiberDownSpeedEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1205,6 +788,7 @@ phy_downSpeedEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1244,6 +828,7 @@ phy_drv_chk(uint32 unit, rtk_port_t port, int32 * drv_type);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1265,6 +850,7 @@ phy_fiberNwayForceLinkEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEn
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1285,14 +871,12 @@ phy_fiberNwayForceLinkEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enab
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
 phy_fiberOAMLoopBackEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
-
-
-
 
 
 /* Function Name:
@@ -1312,6 +896,7 @@ phy_fiberOAMLoopBackEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_PORT_ID  - invalid port id
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1336,6 +921,7 @@ phy_ptpSwitchMacAddr_get(uint32 unit, rtk_port_t port,
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_PORT_ID  - invalid port id
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1357,6 +943,7 @@ phy_ptpSwitchMacAddr_set(uint32 unit, rtk_port_t port,
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_NOT_INIT     - The module is not initial
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1379,6 +966,7 @@ phy_ptpRefTime_get(uint32 unit, rtk_port_t port,
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_NOT_INIT - The module is not initial
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1403,6 +991,7 @@ phy_ptpRefTime_set(uint32 unit, rtk_port_t port,
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_NOT_INIT - The module is not initial
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      sign=0 for positive adjustment, sign=1 for negative adjustment.
  */
@@ -1425,6 +1014,7 @@ phy_ptpRefTimeAdjust_set(uint32 unit, rtk_port_t port,
  *      RT_ERR_UNIT_ID      - invalid unit id
  *      RT_ERR_NOT_INIT     - The module is not initial
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1447,11 +1037,63 @@ phy_ptpRefTimeEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_UNIT_ID  - invalid unit id
  *      RT_ERR_NOT_INIT - The module is not initial
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
 phy_ptpRefTimeEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_ptpRefTimeFreq_get
+ * Description:
+ *      Get the frequency of reference time of PHY of the specified port.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pFreq  - pointer to reference time frequency
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      The frequency configuration decides the reference time tick frequency.
+ *      The default value is 0x8000000.
+ *      If it is configured to 0x4000000, the tick frequency would be half of default.
+ *      If it is configured to 0xC000000, the tick frequency would be one and half times of default.
+ */
+extern int32
+phy_ptpRefTimeFreq_get(uint32 unit, rtk_port_t port, uint32 *pFreq);
+
+/* Function Name:
+ *      phy_ptpRefTimeFreq_set
+ * Description:
+ *      Set the frequency of reference time of PHY of the specified port.
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      freq   - reference time frequency
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID  - invalid unit id
+ *      RT_ERR_NOT_INIT - The module is not initial
+ *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      The frequency configuration decides the reference time tick frequency.
+ *      The default value is 0x8000000.
+ *      If it is configured to 0x4000000, the tick frequency would be half of default.
+ *      If it is configured to 0xC000000, the tick frequency would be one and half times of default.
+ */
+extern int32
+phy_ptpRefTimeFreq_set(uint32 unit, rtk_port_t port, uint32 freq);
 
 /* Function Name:
  *      phy_ptpEnable_get
@@ -1469,6 +1111,7 @@ phy_ptpRefTimeEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_NOT_INIT     - The module is not initial
  *      RT_ERR_PORT         - invalid port id
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1492,11 +1135,182 @@ phy_ptpEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
  *      RT_ERR_NOT_INIT - The module is not initial
  *      RT_ERR_PORT     - invalid port id
  *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
 phy_ptpEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_ptpInterruptStatus_get
+ * Description:
+ *      Get PTP interrupt status of the specified port.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pIsPortIntr - port interrupt triggered status
+ *      pIntrSts - interrupt status of RX/TX PTP frame types
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_PORT         - invalid port id
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpInterruptStatus_get(uint32 unit, rtk_port_t port, uint32 *pIsPortIntr, uint32 *pIntrSts);
+
+/* Function Name:
+ *      phy_ptpInterruptEnable_get
+ * Description:
+ *      Get PTP interrupt enable status of the specified port.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pEnable - status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_PORT         - invalid port id
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpInterruptEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
+
+/* Function Name:
+ *      phy_ptpInterruptEnable_set
+ * Description:
+ *      Set PTP interrupt enable status of the specified port.
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      enable - status
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID  - invalid unit id
+ *      RT_ERR_NOT_INIT - The module is not initial
+ *      RT_ERR_PORT     - invalid port id
+ *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpInterruptEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_ptpIgrTpid_get
+ * Description:
+ *      Get inner/outer TPID of the specified port.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      type  -  vlan type
+ *      tpid_idx - TPID index
+ * Output:
+ *      pTpid   - TPID
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_PORT         - invalid port id
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpIgrTpid_get(uint32 unit, rtk_port_t port, rtk_vlanType_t type, uint32 tpid_idx, uint32 *pTpid);
+
+/* Function Name:
+ *      phy_ptpIgrTpid_set
+ * Description:
+ *      Set inner/outer TPID of the specified port.
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      type  -  vlan type
+ *      tpid_idx - TPID index
+ *      tpid   - TPID
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID  - invalid unit id
+ *      RT_ERR_NOT_INIT - The module is not initial
+ *      RT_ERR_PORT     - invalid port id
+ *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpIgrTpid_set(uint32 unit, rtk_port_t port, rtk_vlanType_t type, uint32 tpid_idx, uint32 tpid);
+
+/* Function Name:
+ *      phy_ptpSwitchMacRange_get
+ * Description:
+ *      Get MAC address range of the specified port.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pRange - pointer to MAC address range
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_PORT         - invalid port id
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpSwitchMacRange_get(uint32 unit, rtk_port_t port, uint32 *pRange);
+
+/* Function Name:
+ *      phy_ptpSwitchMacRange_set
+ * Description:
+ *      Set MAC address range of the specified port.
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      pMac  -  pointer to MAC address
+ *      range - MAC address range
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID  - invalid unit id
+ *      RT_ERR_NOT_INIT - The module is not initial
+ *      RT_ERR_PORT     - invalid port id
+ *      RT_ERR_INPUT    - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpSwitchMacRange_set(uint32 unit, rtk_port_t port, uint32 range);
 
 /* Function Name:
  *      phy_ptpRxTimestamp_get
@@ -1516,6 +1330,7 @@ phy_ptpEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
  *      RT_ERR_PORT_ID      - invalid port id
  *      RT_ERR_INPUT        - invalid input parameter
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1541,12 +1356,350 @@ phy_ptpRxTimestamp_get(uint32 unit, rtk_port_t port,
  *      RT_ERR_PORT_ID      - invalid port id
  *      RT_ERR_INPUT        - invalid input parameter
  *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
 phy_ptpTxTimestamp_get(uint32 unit, rtk_port_t port,
     rtk_time_ptpIdentifier_t identifier, rtk_time_timeStamp_t *pTimeStamp);
+
+/* Function Name:
+ *      phy_ptpOper_get
+ * Description:
+ *      Get the PTP time operation configuration of specific port.
+ * Input:
+ *      unit    - unit id
+ *      port   - port ID
+ * Output:
+ *      pOperCfg  - pointer to PTP time operation configuraton
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpOper_get(uint32 unit, rtk_port_t port, rtk_time_operCfg_t *pOperCfg);
+
+/* Function Name:
+ *      phy_ptpOper_set
+ * Description:
+ *      Set the PTP time operation configuration of specific port.
+ * Input:
+ *      unit    - unit id
+ *      port   - port ID
+ *      pOperCfg  - pointer to PTP time operation configuraton
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpOper_set(uint32 unit, rtk_port_t port, rtk_time_operCfg_t *pOperCfg);
+
+/* Function Name:
+ *      phy_ptpLatchTime_get
+ * Description:
+ *      Get the PTP latched time of specific port.
+ * Input:
+ *      unit    - unit id
+ *      port   - port ID
+ * Output:
+ *      pOperCfg  - pointer to PTP time operation configuraton
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID      - invalid unit id
+ *      RT_ERR_NOT_INIT     - The module is not initial
+ *      RT_ERR_NULL_POINTER - input parameter may be null pointer
+ * Note:
+ *      None
+ */
+extern int32
+phy_ptpLatchTime_get(uint32 unit, rtk_port_t port, rtk_time_timeStamp_t *pLatchTime);
+
+/* Function Name:
+ *      phy_reg_get
+ * Description:
+ *      Get PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ * Output:
+ *      pData   - pointer buffer of read data
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      None
+ */
+extern int32
+phy_reg_get(uint32 unit,  rtk_port_t port, uint32 page, uint32 phy_reg, uint32 *pData);
+
+/* Function Name:
+ *      phy_reg_set
+ * Description:
+ *      Set PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ *      data    - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      None
+ */
+extern int32
+phy_reg_set(uint32 unit, rtk_port_t port, uint32 page, uint32 phy_reg, uint32 data);
+
+
+/* Function Name:
+ *      phy_reg_park_get
+ * Description:
+ *      Get PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ * Output:
+ *      pData   - pointer buffer of read data
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. port valid range is 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_park_get(uint32 unit,  rtk_port_t port, uint32 page, uint32 parkPage, uint32 phy_reg, uint32 *pData);
+
+/* Function Name:
+ *      phy_reg_park_set
+ * Description:
+ *      Set PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ *      data    - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. port valid range is 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_park_set(uint32 unit, rtk_port_t port, uint32 page, uint32 parkPage, uint32 phy_reg, uint32 data);
+
+
+/* Function Name:
+ *      phy_reg_mmd_get
+ * Description:
+ *      Get PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      mmdAddr - mmd device address
+ *      mmdReg  - mmd reg id
+ * Output:
+ *      pData   - pointer buffer of read data
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      None
+ */
+extern int32
+phy_reg_mmd_get(uint32 unit, rtk_port_t port, uint32 mmdAddr, uint32 mmdReg, uint32 *pData);
+
+/* Function Name:
+ *      phy_reg_mmd_set
+ * Description:
+ *      Set PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      mainPage    - main page id
+ *      extPage     - extension page id
+ *      parkPage    - parking page id
+ *      phy_reg - PHY register
+ *      data    - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      None
+ */
+extern int32
+phy_reg_mmd_set(uint32 unit, rtk_port_t port, uint32 mmdAddr, uint32 mmdReg, uint32 data);
+
+/* Function Name:
+ *      phy_reg_mmd_portmask_set
+ * Description:
+ *      Set PHY registers in those portmask.
+ * Input:
+ *      unit     - unit id
+ *      portmask - portmask
+ *      mmdAddr  - mmd device address
+ *      mmdReg   - mmd reg id
+ *      data     - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. portmask valid range is bit 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_mmd_portmask_set(uint32 unit, rtk_portmask_t portmask, uint32 mmdAddr, uint32 mmdReg, uint32 data);
+
+
+/* Function Name:
+ *      phy_reg_extParkPage_get
+ * Description:
+ *      Get PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      mainPage    - main page id
+ *      extPage     - extension page id
+ *      parkPage    - parking page id
+ *      phy_reg - PHY register
+ * Output:
+ *      pData   - pointer buffer of read data
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. port valid range is 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_extParkPage_get(uint32 unit, rtk_port_t port, uint32 mainPage, uint32 extPage, uint32 parkPage, uint32 phy_reg, uint32 *pData);
+
+/* Function Name:
+ *      phy_reg_extParkPage_set
+ * Description:
+ *      Set PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      mainPage    - main page id
+ *      extPage     - extension page id
+ *      parkPage    - parking page id
+ *      phy_reg - PHY register
+ *      data    - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. port valid range is 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_extParkPage_set(uint32 unit, rtk_port_t port, uint32 mainPage, uint32 extPage, uint32 parkPage, uint32 phy_reg, uint32 data);
+
+/* Function Name:
+ *      phy_reg_extParkPage_portmask_set
+ * Description:
+ *      Set PHY registers in those portmask.
+ * Input:
+ *      unit     - unit id
+ *      portmask - portmask
+ *      mainPage    - main page id
+ *      extPage     - extension page id
+ *      parkPage    - parking page id
+ *      phy_reg  - PHY register
+ *      data     - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. portmask valid range is bit 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_extParkPage_portmask_set(uint32 unit, rtk_portmask_t portmask, uint32 mainPage, uint32 extPage, uint32 parkPage, uint32 phy_reg, uint32 data);
+
+/* Function Name:
+ *      phy_reg_portmask_set
+ * Description:
+ *      Set PHY registers in those portmask.
+ * Input:
+ *      unit     - unit id
+ *      portmask - portmask
+ *      page     - PHY page
+ *      phy_reg  - PHY register
+ *      data     - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. portmask valid range is bit 0 ~ 27
+ *      2. page valid range is 0 ~ 31
+ *      3. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_portmask_set(uint32 unit, rtk_portmask_t portmask, uint32 page, uint32 phy_reg, uint32 data);
+
+/* Function Name:
+ *      phy_reg_broadcast_set
+ * Description:
+ *      Set PHY registers with broadcast mechanism.
+ * Input:
+ *      unit    - unit id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ *      data    - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. page valid range is 0 ~ 31
+ *      2. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_reg_broadcast_set(uint32 unit, uint32 page, uint32 phy_reg, uint32 data);
 
 /* Function Name:
  *      phy_masterSlave_get
@@ -1563,6 +1716,7 @@ phy_ptpTxTimestamp_get(uint32 unit, rtk_port_t port,
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID       - invalid port id
  *      RT_ERR_NULL_POINTER  - input parameter may be null pointer
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      This function only works on giga/ 10g port to get its master/slave mode configuration.
  */
@@ -1585,6 +1739,7 @@ phy_masterSlave_get(uint32 unit, rtk_port_t port, rtk_port_masterSlave_t *pMaste
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID       - invalid port id
  *      RT_ERR_INPUT         - invalid input parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
@@ -1592,24 +1747,930 @@ extern int32
 phy_masterSlave_set(uint32 unit, rtk_port_t port, rtk_port_masterSlave_t masterSlave);
 
 /* Function Name:
- *      phy_fiberInternalLoopBackEnable_set
+ *      phy_loopbackEnable_get
  * Description:
- *      Set fiber port Internal Loopback featrue enable or not
+ *      Get Loopback featrue enable/disable
  * Input:
  *      unit    - unit id
  *      port    - port id
- *      enable  - status of fiber down speed
+ *      pEnable  - ENABLED: Enable loopback;
+ *                DISABLED: Disable loopback. PHY back to normal operation.
  * Output:
  *      None
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
  * Note:
  *      None
  */
 extern int32
-phy_fiberInternalLoopBackEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+phy_loopbackEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
+
+/* Function Name:
+ *      phy_loopBackEnable_set
+ * Description:
+ *      Set Loopback featrue enable/disable
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      enable  - ENABLED: Enable loopback;
+ *                DISABLED: Disable loopback. PHY back to normal operation.
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_loopbackEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_construct_reg_park_get
+ * Description:
+ *      Get PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ * Output:
+ *      pData   - pointer buffer of read data
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. page valid range is 0 ~ 31
+ *      2. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_construct_reg_park_get(uint32 unit,  rtk_port_t port, uint32 page, uint32 parkPage, uint32 phy_reg, uint32 *pData);
+
+/* Function Name:
+ *      phy_construct_reg_park_set
+ * Description:
+ *      Set PHY registers.
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      page    - PHY page
+ *      phy_reg - PHY register
+ *      data    - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - Failed
+ * Note:
+ *      1. page valid range is 0 ~ 31
+ *      2. phy_reg valid range is 0 ~ 31
+ */
+extern int32
+phy_construct_reg_park_set(uint32 unit, rtk_port_t port, uint32 page, uint32 parkPage, uint32 phy_reg, uint32 data);
+
+extern int32
+phy_construct_enable_set(uint32 phyType, uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_fiberTxDis_set
+ * Description:
+ *      Set PHY Tx disable signal featrue
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      enable  - ENABLED: Enable Tx disable signal;
+ *                DISABLED: Disable Tx disable signal.
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberTxDis_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_fiberTxDisPin_set
+ * Description:
+ *      Set PHY Tx disable signal GPO output
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      data   - GPO pin value
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberTxDisPin_set(uint32 unit, rtk_port_t port, uint32 data);
+
+/* Function Name:
+ *      phy_fiberRx_check
+ * Description:
+ *      Check Fiber Rx status
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pStatus -Fiber RX status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberRx_check(uint32 unit, rtk_port_t port, uint32 * pStatus);
+
+/* Function Name:
+ *      phy_fiberRx_reset
+ * Description:
+ *      Reset Fiber Rx part
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberRx_reset(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_serdesFiberRx_check
+ * Description:
+ *      Check SerDes Fiber Rx status
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pStatus -Fiber RX status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_serdesFiberRx_check(uint32 unit, rtk_port_t port, uint32 * pStatus);
+
+/* Function Name:
+ *      phy_serdesFiberRx_reset
+ * Description:
+ *      Reset SerDes Fiber Rx status
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_serdesFiberRx_reset(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_fiberLinkUp_handler1
+ * Description:
+ *      PHY fiber linkup handler 1
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+int32
+phy_fiberLinkUp_handler1(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_serdes_rst
+ * Description:
+ *      Reset PHY SerDes
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_serdes_rst(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_serdes_linkdown_check
+ * Description:
+ *      Check the PHY serdes had been linkdown or NOT.
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ * Output:
+ *      status - 1 : Had been linkdwon
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_CHIP_NOT_SUPPORTED    - PHY doesn't support this feature
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+int32
+phy_serdes_linkdown_check(uint32 unit, rtk_port_t port, uint32 * pStatus);
+
+/* Function Name:
+ *      phy_cableESD_recover
+ * Description:
+ *      Cable ESD problem.
+ * Input:
+ *      unit - unit id
+ *      port - port id
+ * Output:
+ *      pStatus 1= RST, 0 = Normal
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID - invalid unit id
+ * Note:
+ *      The API is monitor for Cable ESD probem and patch it.
+ *      Protect PHY page by port semaphore.
+ */
+extern int32
+phy_cableESD_recover(uint32 unit, rtk_port_t port, uint32 * pStatus);
+
+/* Function Name:
+ *      phy_fiberRxEnable_get
+ * Description:
+ *      Get PHY Rx enable status
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pEnable  - fiber Rx enable status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberRxEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
+
+/* Function Name:
+ *      phy_fiberRxEnable_set
+ * Description:
+ *      Set PHY Rx enable status
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      enable  - fiber Rx enable status
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberRxEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_10gMedia_get
+ * Description:
+ *      Get 10G port media of the specific port
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pMedia  - pointer to the media type
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_10gMedia_get(uint32 unit, rtk_port_t port, rtk_port_10gMedia_t *pMedia);
+
+/* Function Name:
+ *      phy_10gMedia_set
+ * Description:
+ *      Set 10G port media of the specific port
+ * Input:
+ *      unit  - unit id
+ *      port  - port id
+ *      media - port media
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_10gMedia_set(uint32 unit, rtk_port_t port, rtk_port_10gMedia_t media);
+
+/* Function Name:
+ *      phy_polar_get
+ * Description:
+ *      Get 10GE port polarity configure
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ * Output:
+ *      pPolarCtrl - polarity configuration
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_polar_get(uint32 unit, rtk_port_t port, rtk_port_phyPolarCtrl_t *pPolarCfg);
+
+/* Function Name:
+ *      phy_polar_set
+ * Description:
+ *      Configure 10GE port polarity
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      polarCtrl - polarity configuration
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_polar_set(uint32 unit, rtk_port_t port, rtk_port_phyPolarCtrl_t *pPolarCfg);
+
+/* Function Name:
+ *      phy_id_get
+ * Description:
+ *      Get phy chip id and revision id
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ * Output:
+ *      pChip_id     - chip ID by phy_type_t
+ *      pChip_rev_id - chip revision ID.
+ *                     If the chip version is larger than SDK known version,
+ *                     for SDK forward comatibility, the ID will return the latest chip ID that SDK reconized!!
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_id_get(uint32 unit, rtk_port_t port, uint32 *pChip_id, uint16 *pChip_rev_id);
+
+/* Function Name:
+ *      phy_ieeeTestMode_set
+ * Description:
+ *      Set test mode for Giga PHY transmitter test
+ * Input:
+ *      unit  - unit id
+ *      port  - port id
+ *      mode  - test mode 1 ~ 4 which is defined in IEEE 40.6.1.1.2
+ *      channel   - Channel A, B, C, or D
+ *      allPhyPort - apply the test on all ports of the PHY.
+ *              To use this feature, the "port" parameter shall use the first port of the PHY.
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_NOT_ALLOWED - The operation is not allowed
+ *      RT_ERR_PORT_NOT_SUPPORTED - test mode is not supported
+ * Note:
+ *      None
+ */
+extern int32
+phy_ieeeTestMode_set(uint32 unit, rtk_port_t port, rtk_port_phyTestMode_t *pTestMode);
+
+/* Function Name:
+ *      phy_portEyeMonitor_start
+ * Description:
+ *      Trigger eye monitor function
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      sdsId   - serdes id or 0 for serdes port or the PHY has no serdes id.
+ *      frameNum- frame number
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID      - invalid port id
+ * Note:
+ *      None
+ */
+extern int32
+phy_portEyeMonitor_start(uint32 unit, rtk_port_t port, uint32 sdsId, uint32 frameNum);
+
+/* Function Name:
+ *      phy_portFlashImage_load
+ * Description:
+ *      load image into flash
+ * Input:
+ *      unit - unit id
+ *      port - port id
+ *      size - image size
+ *      image - image
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID      - invalid port id
+ * Note:
+ *      None
+ */
+extern int32
+phy_portFlashImage_load(uint32 unit, rtk_port_t port, uint32 size, uint8 *image);
+
+/* Function Name:
+ *      _phy_swMacPollPhyStatus_get
+ * Description:
+ *      Get PHY status
+ * Input:
+ *      unit    - unit ID
+ *      port    - port ID
+ * Output:
+ *      pphyStatus  - PHY status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Note:
+ *      None
+ */
+extern int32
+_phy_swMacPollPhyStatus_get(uint32 unit, rtk_port_t port, rtk_port_swMacPollPhyStatus_t *pphyStatus);
+
+/* Function Name:
+ *      _phy_resolutionResult2Speed_get
+ * Description:
+ *      Get speed from PHY resolution status
+ * Input:
+ *      resl - resolution status
+ * Output:
+ *      None
+ * Return:
+ *      speed
+ * Note:
+ *      None
+ */
+extern rtk_port_speed_t
+_phy_resolutionResult2Speed_get(uint32 resl);
+
+/* Function Name:
+ *      phy_sds_get
+ * Description:
+ *      Get PHY SerDes information
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      sdsCfg  - SerDes configuration
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID      - invalid port id
+ * Note:
+ *      None
+ */
+extern int32
+phy_sds_get(uint32 unit, rtk_port_t port, rtk_sdsCfg_t *sdsCfg);
+
+/* Function Name:
+ *      phy_sds_set
+ * Description:
+ *      Set PHY SerDes information
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      sdsCfg  - SerDes configuration
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID      - invalid port id
+ * Note:
+ *      None
+ */
+extern int32
+phy_sds_set(uint32 unit, rtk_port_t port, rtk_sdsCfg_t *sdsCfg);
+
+
+/* Function Name:
+ *      phy_sdsRxCaliStatus_get
+ * Description:
+ *      Get PHY SerDes rx-calibration status
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ *      sdsId   - serdes ID
+ * Output:
+ *      rtk_port_phySdsRxCaliStatus_t   - rx-calibration status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID      - invalid port id
+ *      RT_ERR_UNIT_ID - invalid unit id
+ *      RT_ERR_OUT_OF_RANGE - invalid serdes id
+ * Applicable:
+ *      8295r
+ * Note:
+ *      None
+ * Changes:
+ *      None
+ */
+extern int32
+phy_sdsRxCaliStatus_get(uint32 unit, rtk_port_t port, uint32 sdsId, rtk_port_phySdsRxCaliStatus_t *pStatus);
+
+/* Function Name:
+ *      phy_fiberUnidirEnable_set
+ * Description:
+ *      Set fiber unidirection enable status of the specific port
+ * Input:
+ *      unit           - unit id
+ *      port           - port id
+ *      enable         - enable status of fiber unidirection
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_NOT_INIT - The module is not initial
+ *      RT_ERR_PORT_ID  - invalid port id
+ *      RT_ERR_INPUT    - invalid input parameter
+ * Note:
+ *      None
+ */
+extern int32
+phy_fiberUnidirEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_reset_set
+ * Description:
+ *      Set PHY standard register Reset bit (0.15).
+ * Input:
+ *      unit                - unit id
+ *      port                - port id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_reset_set(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_linkStatus_get
+ * Description:
+ *      Get PHY link status from standard register (1.2).
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pStatus - pointer to the link status
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      The Link Status bit (Status Register 1.2) has LL (Latching Low) attribute
+ *      for link failure. Please refer IEEE 802.3 for detailed.
+ */
+extern int32
+phy_linkStatus_get(uint32 unit, rtk_port_t port, rtk_port_linkStatus_t *pStatus);
+
+/* Function Name:
+ *      phy_peerAutoNegoAbility_get
+ * Description:
+ *      Get ability from link partner advertisement auto negotiation of the specific port
+ * Input:
+ *      unit - unit id
+ *      port - port id
+ * Output:
+ *      pAbility - pointer to PHY auto negotiation ability
+ * Return:
+ *      RT_ERR_OK     - OK
+ *      RT_ERR_FAILED - invalid parameter
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_peerAutoNegoAbility_get(uint32 unit, rtk_port_t port, rtk_port_phy_ability_t *pAbility);
+
+/* Function Name:
+ *      phy_macIntfSerdesMode_get
+ * Description:
+ *      Get PHY's MAC side interface serdes mode
+ * Input:
+ *      unit    - unit ID
+ *      port    - Base mac ID of the PHY
+ * Output:
+ *      pSerdesMode  - PHY serdes mode
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_macIntfSerdesMode_get(uint32 unit, rtk_port_t port, rt_serdesMode_t *pSerdesMode);
+
+/* Function Name:
+ *      phy_ledMode_set
+ * Description:
+ *      Configure LED mode to PHY. PHY will send out data to LED panel for port status indication
+ * Input:
+ *      unit    - unit ID
+ *      port    - Base mac ID of the PHY
+ *      pLedMode - LED mode select.
+ *                 led_id is used to specify which LED to config.
+ *                 mdi is PHY port ID of each PHY (starting from 0). It config the LED to display which port's status.
+ *                 led_ind_status_sel can select multiple indicators by OR with mutiple RTK_PHY_LED_IND_STATUS_SEL_xxx macros.
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID - invalid unit id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ledMode_set(uint32 unit, rtk_port_t port, rtk_phy_ledMode_t *pLedMode);
+
+/* Function Name:
+ *      phy_ledCtrl_get
+ * Description:
+ *      Get configuration of LED for PHY control LED
+ * Input:
+ *      unit    - unit ID
+ *      port    - Base mac ID of the PHY
+ * Output:
+ *      pLedCtrl - LED control
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID - invalid unit id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ledCtrl_get(uint32 unit, rtk_port_t port, rtk_phy_ledCtrl_t *pLedCtrl);
+
+/* Function Name:
+ *      phy_ledCtrl_set
+ * Description:
+ *      Configure LED for PHY control LED
+ * Input:
+ *      unit    - unit ID
+ *      port    - Base mac ID of the PHY
+ *      pLedCtrl - LED control
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID - invalid unit id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_ledCtrl_set(uint32 unit, rtk_port_t port, rtk_phy_ledCtrl_t *pLedCtrl);
+
+/* Function Name:
+ *      phy_modelId_get
+ * Description:
+ *      Get phy model id.
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ * Output:
+ *      pModel_id   - model ID indicates by phy_type_t.
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Note:
+ *      None
+ */
+extern int32
+phy_modelId_get(uint32 unit, rtk_port_t port, phy_type_t *pModel_id);
+
+/* Function Name:
+*      phy_macIntfSerdesLinkStatus_get
+* Description:
+*      Get PHY's MAC side interface serdes link status
+* Input:
+*      unit    - unit ID
+*      port    - Base mac ID of the PHY
+* Output:
+*      pStatus - link status of the SerDes
+* Return:
+*      RT_ERR_OK
+*      RT_ERR_FAILED
+*      RT_ERR_UNIT_ID - invalid unit id
+*      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+* Note:
+*      None
+*/
+extern int32
+phy_macIntfSerdesLinkStatus_get(uint32 unit, rtk_port_t port, rtk_phy_macIntfSdsLinkStatus_t *pStatus);
+
+
+/* Function Name:
+ *      phy_sdsEyeParam_get
+ * Description:
+ *      Get SerDes eye parameters
+ * Input:
+ *      unit    - unit ID
+ *      port    - Base mac ID of the PHY
+ * Output:
+ *      pEyeParam - eye parameter
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID - invalid unit id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_sdsEyeParam_get(uint32 unit, rtk_port_t port, uint32 sdsId, rtk_sds_eyeParam_t *pEyeParam);
+
+/* Function Name:
+ *      phy_sdsEyeParam_set
+ * Description:
+ *      Set SerDes eye parameters
+ * Input:
+ *      unit    - unit ID
+ *      port    - Base mac ID of the PHY
+ *      pEyeParam - eye parameter
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_UNIT_ID - invalid unit id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_sdsEyeParam_set(uint32 unit, rtk_port_t port, uint32 sdsId, rtk_sds_eyeParam_t *pEyeParam);
+
+
+/* Function Name:
+ *      phy_2pt5gLiteEnable_get
+ * Description:
+ *      Get the status of 2.5G Lite of the specific port in the specific unit
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pEnable - pointer to status of link-down power saving
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_2pt5gLiteEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
+
+/* Function Name:
+ *      phy_2pt5gLiteEnable_set
+ * Description:
+ *      Set the status of 2.5G Lite of the specific port in the specific unit
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      enable - status of link-down power saving
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_2pt5gLiteEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
+
+/* Function Name:
+ *      phy_mdiLoopbackEnable_get
+ * Description:
+ *      Enable port MDI loopback for connecting with RJ45 loopback connector
+ * Input:
+ *      unit    - unit id
+ *      port    - port id
+ * Output:
+ *      pEnable - pointer to status of MDI loopback
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_mdiLoopbackEnable_get(uint32 unit, rtk_port_t port, rtk_enable_t *pEnable);
+
+/* Function Name:
+ *      phy_mdiLoopbackEnable_set
+ * Description:
+ *      Enable port MDI loopback for connecting with RJ45 loopback connector
+ * Input:
+ *      unit   - unit id
+ *      port   - port id
+ *      enable - status of MDI loopback
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ *      RT_ERR_PORT_ID - invalid port id
+ *      RT_ERR_PORT_NOT_SUPPORTED   - This function is not supported by the PHY of this port
+ * Note:
+ *      None
+ */
+extern int32
+phy_mdiLoopbackEnable_set(uint32 unit, rtk_port_t port, rtk_enable_t enable);
 
 
 #endif  /* __HAL_COMMON_MIIM_H__ */

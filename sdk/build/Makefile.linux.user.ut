@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2009 Realtek Semiconductor Corp. 
+# Copyright (C) 2009 Realtek Semiconductor Corp.
 #
 # Makefile for SDK Linux Unit Test User Library
 #
@@ -29,14 +29,6 @@ endif
 COMMONUTIL_OBJ := \
 	$(COMMONUTIL_DIR)/unittest_util.o
 
-OSALTEST_OBJ := \
-	$(OSALTEST_DIR)/osal_test_memory_cache.o \
-	$(OSALTEST_DIR)/osal_test_isr.o \
-	$(OSALTEST_DIR)/osal_test_time.o \
-	$(OSALTEST_DIR)/osal_test_thread.o \
-	$(OSALTEST_DIR)/osal_test_mutex.o \
-	$(OSALTEST_DIR)/osal_test_sem.o
-
 HALTEST_OBJ := \
 	$(HALTEST_DIR)/hal_api_test_case.o \
 	$(HALTEST_DIR)/hal_database_test_case.o \
@@ -47,7 +39,6 @@ DALTEST_OBJ := \
 	$(DALTEST_DIR)/dal_qos_test_case.o \
 	$(DALTEST_DIR)/dal_eee_test_case.o \
 	$(DALTEST_DIR)/dal_flowctrl_test_case.o \
-	$(DALTEST_DIR)/dal_dot1x_test_case.o \
 	$(DALTEST_DIR)/dal_rate_test_case.o \
 	$(DALTEST_DIR)/dal_l2_test_case.o \
 	$(DALTEST_DIR)/dal_trunk_test_case.o \
@@ -55,8 +46,6 @@ DALTEST_OBJ := \
 	$(DALTEST_DIR)/dal_stp_test_case.o \
 	$(DALTEST_DIR)/dal_trap_test_case.o \
 	$(DALTEST_DIR)/dal_port_test_case.o \
-	$(DALTEST_DIR)/dal_svlan_test_case.o \
-	$(DALTEST_DIR)/dal_filter_test_case.o \
 	$(DALTEST_DIR)/dal_stat_test_case.o \
 	$(DALTEST_DIR)/dal_mirror_test_case.o \
 	$(DALTEST_DIR)/dal_mpls_test_case.o \
@@ -65,13 +54,13 @@ DALTEST_OBJ := \
 	$(DALTEST_DIR)/dal_acl_test_case.o \
 	$(DALTEST_DIR)/dal_l3_test_case.o \
 	$(DALTEST_DIR)/dal_sec_test_case.o \
-	$(DALTEST_DIR)/dal_oam_test_case.o \
-	$(DALTEST_DIR)/dal_dot1x_test_case.o
+	$(DALTEST_DIR)/dal_oam_test_case.o
 
 NICTEST_OBJ := \
         $(NICTEST_DIR)/nic_test_case.o
 
 ALL_OBJ := $(SDKTEST_OBJ) $(OSAL_OBJ) $(OSALTEST_OBJ) $(HALTEST_OBJ) $(DALTEST_OBJ) $(NICTEST_OBJ) $(COMMONUTIL_OBJ)
+DEPS := $(ALL_OBJ:.o=.d)
 
 .PHONY: $(TARGET)
 
@@ -82,8 +71,19 @@ $(TARGET): $(ALL_OBJ)
 %.o: %.c
 	$(CC) $(CFLAGS) $(EXTRA_CFLAGS) -c -o $@ $<
 
+%.d: %.c
+	@set -e; rm -f $@; \
+	$(CC) -MM $(CFLAGS) $(EXTRA_CFLAGS) $< > $@.$$$$; \
+	sed 's,\($(*F)\)\.o[ :]*,$(@D)/$(*F).o $@ : ,g' < $@.$$$$ > $@
+	@rm -f $@.*
+
+NODEP := clean install romfs
+ifeq (0, $(words $(findstring $(MAKECMDGOALS), $(NODEP))))
+    -include $(DEPS)
+endif
+
 romfs:
 
 clean:
-	rm -rf $(TARGET) $(ALL_OBJ)
+	rm -rf $(TARGET) $(ALL_OBJ) $(DEPS)
 

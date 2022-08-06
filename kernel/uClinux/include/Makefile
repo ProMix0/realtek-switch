@@ -44,10 +44,6 @@ LINKHDRS = \
 	$(ROOTDIR)/lib/lzo/include/lzo,. \
 	$(ROOTDIR)/lib/termcap/termcap.h,. \
 	$(ROOTDIR)/lib/sysfsutils/include/*.h,sysfs \
-	$(ROOTDIR)/$(LINUXDIR)/include/linux,. \
-	$(ROOTDIR)/$(LINUXDIR)/include/asm-*,. \
-	$(ROOTDIR)/$(LINUXDIR)/include/asm,. \
-	$(ROOTDIR)/$(LINUXDIR)/include/mtd,. \
 	$(ROOTDIR)/config,. \
 	$(ROOTDIR)/lib/expat/lib/expat.h,. \
 	$(ROOTDIR)/user/tinytcl/*.h,. \
@@ -69,6 +65,14 @@ LINKHDRS = \
 	$(ROOTDIR)/lib/libnetfilter_conntrack/include/libnetfilter_conntrack,. \
 	$(ROOTDIR)/lib/libnetfilter_log/include/libnetfilter_log,. \
 	$(ROOTDIR)/lib/osip2/build/install/include/osip*2,.
+
+ifneq ($(CONFIG_LINUXDIR), linux-3.18.24.x)
+LINKHDR += \
+	$(ROOTDIR)/$(LINUXDIR)/include/linux,. \
+	$(ROOTDIR)/$(LINUXDIR)/include/asm-*,. \
+	$(ROOTDIR)/$(LINUXDIR)/include/asm,. \
+	$(ROOTDIR)/$(LINUXDIR)/include/mtd,.
+endif
 
 #
 # Both freeswan and openswan can provide des and crypto headers

@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 48962 $
- * $Date: 2014-07-01 10:17:05 +0800 (Tue, 01 Jul 2014) $
+ * $Revision: 96239 $
+ * $Date: 2019-04-10 14:26:24 +0800 (Wed, 10 Apr 2019) $
  *
  * Purpose : Realtek Switch SDK Core Module.
  *
@@ -24,24 +24,25 @@
 /*
  * Include Files
  */
-#include <linux/ioctl.h>
 #include <common/error.h>
 
 /*
  * Symbol Definition
  */
 #define RTCORE_DEV_NAME         "/dev/rtcore"
+#define MEM_RESERVED_SIZE       4096
 
 #ifndef RTCORE_DEV_NUM
 #define RTCORE_DEV_NUM          1
+#define RTCORE_DEV_NUM_DEFAULT  0
 #endif
 
 #define RTCORE_IOCTL_MAGIC      'R'
 #define RTCORE_IOCTL_DATA_NUM   8
 
 #define RTCORE_CID_GET          _IOWR(RTCORE_IOCTL_MAGIC, 0, int)
-#define RTCORE_SEM_CREATE       _IOWR(RTCORE_IOCTL_MAGIC, 1, int)   
-#define RTCORE_SEM_DESTROY      _IO(RTCORE_IOCTL_MAGIC, 2)   
+#define RTCORE_SEM_CREATE       _IOWR(RTCORE_IOCTL_MAGIC, 1, int)
+#define RTCORE_SEM_DESTROY      _IO(RTCORE_IOCTL_MAGIC, 2)
 #define RTCORE_SEM_TAKE         _IOWR(RTCORE_IOCTL_MAGIC, 3, int)
 #define RTCORE_SEM_GIVE         _IOWR(RTCORE_IOCTL_MAGIC, 4, int)
 #define RTCORE_UT_RUN           _IOWR(RTCORE_IOCTL_MAGIC, 5, int)
@@ -83,48 +84,50 @@
 #define RTCORE_RTL8231_MDC_READ         _IOWR(RTCORE_IOCTL_MAGIC, 40, int)
 #define RTCORE_RTL8231_MDC_WRITE        _IOWR(RTCORE_IOCTL_MAGIC, 41, int)
 #define RTCORE_EXTGPIO_DEVRECOVERY_START    _IOWR(RTCORE_IOCTL_MAGIC, 42, int)
-#define RTCORE_EXTGPIO_DIRECTION_GET    _IOWR(RTCORE_IOCTL_MAGIC, 43, int)
-#define RTCORE_EXTGPIO_DIRECTION_SET    _IOWR(RTCORE_IOCTL_MAGIC, 44, int)
-#define RTCORE_EXTGPIO_I2C_INIT         _IOWR(RTCORE_IOCTL_MAGIC, 45, int)
-#define RTCORE_EXTGPIO_I2C_READ         _IOWR(RTCORE_IOCTL_MAGIC, 46, int)
-#define RTCORE_EXTGPIO_I2C_WRITE        _IOWR(RTCORE_IOCTL_MAGIC, 47, int)
-#define RTCORE_EXTSMI_DEV_INIT          _IOWR(RTCORE_IOCTL_MAGIC, 48, int)
-#define RTCORE_EXTSMI_READ              _IOWR(RTCORE_IOCTL_MAGIC, 49, int)
-#define RTCORE_EXTSMI_WRITE             _IOWR(RTCORE_IOCTL_MAGIC, 50, int)
-#define RTCORE_SMI_INIT                 _IOWR(RTCORE_IOCTL_MAGIC, 51, int)
-#define RTCORE_SMI_GROUP_GET            _IOWR(RTCORE_IOCTL_MAGIC, 52, int)
-#define RTCORE_SMI_TYPE_GET             _IOWR(RTCORE_IOCTL_MAGIC, 53, int)
-#define RTCORE_SMI_TYPE_SET             _IOWR(RTCORE_IOCTL_MAGIC, 54, int)
-#define RTCORE_SMI_READ                 _IOWR(RTCORE_IOCTL_MAGIC, 55, int)
-#define RTCORE_SMI_WRITE                _IOWR(RTCORE_IOCTL_MAGIC, 56, int)
-#define RTCORE_NIC_PKT_TX               _IOWR(RTCORE_IOCTL_MAGIC, 57, int)
-#define RTCORE_NIC_RESET                _IOWR(RTCORE_IOCTL_MAGIC, 58, int)
+#define RTCORE_EXTGPIO_DIRECTION_GET        _IOWR(RTCORE_IOCTL_MAGIC, 43, int)
+#define RTCORE_EXTGPIO_DIRECTION_SET        _IOWR(RTCORE_IOCTL_MAGIC, 44, int)
+#define RTCORE_EXTGPIO_I2C_INIT             _IOWR(RTCORE_IOCTL_MAGIC, 45, int)
+#define RTCORE_EXTGPIO_I2C_READ             _IOWR(RTCORE_IOCTL_MAGIC, 46, int)
+#define RTCORE_EXTGPIO_I2C_WRITE            _IOWR(RTCORE_IOCTL_MAGIC, 47, int)
+#define RTCORE_NIC_PKT_TX                   _IOWR(RTCORE_IOCTL_MAGIC, 48, int)
+#define RTCORE_NIC_RESET                    _IOWR(RTCORE_IOCTL_MAGIC, 49, int)
 
-#define RTCORE_WATCHDOG_INIT                         _IOWR(RTCORE_IOCTL_MAGIC, 59, int)
-#define RTCORE_WATCHDOG_MODE_SET                _IOWR(RTCORE_IOCTL_MAGIC, 60, int)
-#define RTCORE_WATCHDOG_MODE_GET                _IOWR(RTCORE_IOCTL_MAGIC, 61, int)
-#define RTCORE_WATCHDOG_SCALE_SET                _IOWR(RTCORE_IOCTL_MAGIC, 62, int)
-#define RTCORE_WATCHDOG_SCALE_GET                _IOWR(RTCORE_IOCTL_MAGIC, 63, int)
+#define RTCORE_WATCHDOG_INIT                _IOWR(RTCORE_IOCTL_MAGIC, 50, int)
+#define RTCORE_WATCHDOG_SCALE_SET           _IOWR(RTCORE_IOCTL_MAGIC, 53, int)
+#define RTCORE_WATCHDOG_SCALE_GET           _IOWR(RTCORE_IOCTL_MAGIC, 54, int)
 
-#define RTCORE_WATCHDOG_ENABLE_SET          _IOWR(RTCORE_IOCTL_MAGIC, 64, int)
-#define RTCORE_WATCHDOG_ENABLE_GET          _IOWR(RTCORE_IOCTL_MAGIC, 65, int)
-#define RTCORE_WATCHDOG_KICK                         _IOWR(RTCORE_IOCTL_MAGIC, 66, int)
-#define RTCORE_WATCHDOG_THRESHOLD_SET       _IOWR(RTCORE_IOCTL_MAGIC, 67, int)
-#define RTCORE_WATCHDOG_THRESHOLD_GET       _IOWR(RTCORE_IOCTL_MAGIC, 68, int)
-#define RTCORE_WATCHDOG_UNAVAIL                _IOWR(RTCORE_IOCTL_MAGIC, 69, int)
+#define RTCORE_WATCHDOG_ENABLE_SET          _IOWR(RTCORE_IOCTL_MAGIC, 55, int)
+#define RTCORE_WATCHDOG_ENABLE_GET          _IOWR(RTCORE_IOCTL_MAGIC, 56, int)
+#define RTCORE_WATCHDOG_KICK                _IOWR(RTCORE_IOCTL_MAGIC, 57, int)
+#define RTCORE_WATCHDOG_THRESHOLD_SET       _IOWR(RTCORE_IOCTL_MAGIC, 58, int)
+#define RTCORE_WATCHDOG_THRESHOLD_GET       _IOWR(RTCORE_IOCTL_MAGIC, 59, int)
 
-#define RTCORE_GENCTRL_GPIO_DEV_INIT		_IOWR(RTCORE_IOCTL_MAGIC, 70, int)
-#define RTCORE_GENCTRL_GPIO_DEV_ENABLE_SET	_IOWR(RTCORE_IOCTL_MAGIC, 71, int)
-#define RTCORE_GENCTRL_GPIO_PIN_INIT		_IOWR(RTCORE_IOCTL_MAGIC, 72, int)
-#define RTCORE_GENCTRL_GPIO_DATABIT_SET		_IOWR(RTCORE_IOCTL_MAGIC, 73, int)
-#define RTCORE_GENCTRL_GPIO_DATABIT_GET		_IOWR(RTCORE_IOCTL_MAGIC, 74, int)
+#define RTCORE_GENCTRL_GPIO_DEV_INIT		_IOWR(RTCORE_IOCTL_MAGIC, 61, int)
+#define RTCORE_GENCTRL_GPIO_DEV_ENABLE_SET	_IOWR(RTCORE_IOCTL_MAGIC, 62, int)
+#define RTCORE_GENCTRL_GPIO_PIN_INIT		_IOWR(RTCORE_IOCTL_MAGIC, 63, int)
+#define RTCORE_GENCTRL_GPIO_DATABIT_SET		_IOWR(RTCORE_IOCTL_MAGIC, 64, int)
+#define RTCORE_GENCTRL_GPIO_DATABIT_GET		_IOWR(RTCORE_IOCTL_MAGIC, 65, int)
 
-#define RTCORE_UART1_CHAR_GET		        _IOWR(RTCORE_IOCTL_MAGIC, 75, int)
-#define RTCORE_UART1_CHAR_PUT		        _IOWR(RTCORE_IOCTL_MAGIC, 76, int)
-#define RTCORE_UART1_BAUDRATE_GET		    _IOWR(RTCORE_IOCTL_MAGIC, 77, int)
-#define RTCORE_UART1_BAUDRATE_SET		    _IOWR(RTCORE_IOCTL_MAGIC, 78, int)
+#define RTCORE_UART1_CHAR_GET		        _IOWR(RTCORE_IOCTL_MAGIC, 66, int)
+#define RTCORE_UART1_CHAR_PUT		        _IOWR(RTCORE_IOCTL_MAGIC, 67, int)
+#define RTCORE_UART1_BAUDRATE_GET		    _IOWR(RTCORE_IOCTL_MAGIC, 68, int)
+#define RTCORE_UART1_BAUDRATE_SET		    _IOWR(RTCORE_IOCTL_MAGIC, 69, int)
+#define RTCORE_UART1_INTERFACE_SET         _IOWR(RTCORE_IOCTL_MAGIC, 70, int)
 
-#define RTCORE_DEBUG_REGISTER_DUMP		    _IOWR(RTCORE_IOCTL_MAGIC, 79, int)
+#define RTCORE_DEBUG_REGISTER_DUMP		    _IOWR(RTCORE_IOCTL_MAGIC, 71, int)
+
+#define RTCORE_SPI_READ                     _IOWR(RTCORE_IOCTL_MAGIC, 72, int)
+#define RTCORE_SPI_WRITE                    _IOWR(RTCORE_IOCTL_MAGIC, 73, int)
+#define RTCORE_SPI_INIT                     _IOWR(RTCORE_IOCTL_MAGIC, 74, int)
+
+#define RTCORE_I2C_INIT                     _IOWR(RTCORE_IOCTL_MAGIC, 75, int)
+#define RTCORE_I2C_DEV_INIT                 _IOWR(RTCORE_IOCTL_MAGIC, 76, int)
+#define RTCORE_I2C_READ                     _IOWR(RTCORE_IOCTL_MAGIC, 77, int)
+#define RTCORE_I2C_WRITE                    _IOWR(RTCORE_IOCTL_MAGIC, 78, int)
+#define RTCORE_REG_READ                     _IOWR(RTCORE_IOCTL_MAGIC, 79, int)
+#define RTCORE_REG_WRITE                    _IOWR(RTCORE_IOCTL_MAGIC, 80, int)
+
+#define RTCORE_MEM_SIZE_INFO                _IOWR(RTCORE_IOCTL_MAGIC, 81, int)
 
 
 /*
@@ -133,7 +136,7 @@
 typedef struct rtcore_ioctl_s
 {
     int32 ret;
-    int32 data[RTCORE_IOCTL_DATA_NUM];                
+    int32 data[RTCORE_IOCTL_DATA_NUM];
 } rtcore_ioctl_t;
 
 typedef struct rtcore_dev_data_s
@@ -149,11 +152,21 @@ typedef struct rtcore_dev_data_s
 } rtcore_dev_data_t;
 
 typedef enum rtcore_intr_type_e
-{   
+{
     INTR_TYPE_NIC = 0,    /* 0 */
-    INTR_TYPE_SWCORE,     /* 1 */   
-    INTR_TYPE_END             
-} rtcore_intr_type_t;  
+    INTR_TYPE_SWCORE,     /* 1 */
+    INTR_TYPE_NTFY,
+    INTR_TYPE_END
+} rtcore_intr_type_t;
+
+
+typedef struct rtk_uk_shared_s
+{
+    rt_timeval_t rt_tv1; /* for TC debug tool, to store time */
+
+} rtk_uk_shared_t;
+
+extern rtk_uk_shared_t *rtk_uk_sharedMem;
 
 /*
  * Macro Declaration

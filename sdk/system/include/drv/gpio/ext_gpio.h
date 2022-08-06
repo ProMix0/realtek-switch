@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 36864 $
- * $Date: 2013-02-05 20:30:03 +0800 (Tue, 05 Feb 2013) $
+ * $Revision: 76601 $
+ * $Date: 2017-03-16 17:01:22 +0800 (Thu, 16 Mar 2017) $
  *
  * Purpose : Definition those public External GPIO routing APIs and its data type in the SDK.
  *
@@ -21,8 +21,8 @@
 #ifndef __DRV_EXT_GPIO_H__
 #define __DRV_EXT_GPIO_H__
 
-/*  
- * Include Files 
+/*
+ * Include Files
  */
 #include <common/type.h>
 #include <drv/gpio/gpio.h>
@@ -30,7 +30,7 @@
 /*
  * Symbol Definition
  */
- 
+
 /*
  * Data Declaration
  */
@@ -51,9 +51,15 @@ typedef enum drv_extGpio_accessMode_e
 {
     EXT_GPIO_ACCESS_MODE_I2C = 0,   /* I2C, applicable to 8328 */
     EXT_GPIO_ACCESS_MODE_MDC,       /* MDC/MDIC, applicable to 8389 */
-    EXT_GPIO_ACCESS_MODE_EXTRA,     /* extra-GPIO, applicable to 8380 */
     EXT_GPIO_ACCESS_MODE_END
 } drv_extGpio_accessMode_t;
+
+typedef enum drv_extGpio_directAccessMode_e
+{
+    EXT_GPIO_DIRECT_ACCESS_MODE_TRIGGER = 0,
+    EXT_GPIO_DIRECT_ACCESS_MODE_CONTINUOUS,
+    EXT_GPIO_DIRECT_ACCESS_MODE_END
+} drv_extGpio_directAccessMode_t;
 
 typedef struct drv_extGpio_devConf_s
 {
@@ -104,23 +110,87 @@ typedef enum drv_extGpio_id_e
     EXT_GPIO_ID_END
 } drv_extGpio_id_t;
 
+/* define GPIO Interrupt Type */
+typedef enum drv_extGpio_interruptType_e
+{
+    EXT_GPIO_INT_DISABLE = 0,
+    EXT_GPIO_INT_FALLING_EDGE,
+    EXT_GPIO_INT_RISING_EDGE,
+    EXT_GPIO_INT_BOTH_EDGE,
+    EXT_GPIO_INT_TYPE_END
+} drv_extGpio_interruptType_t;
+
+
 typedef struct drv_extGpio_conf_s
 {
     uint32 direction;   /* GPIO_DIR_OUT or GPIO_DIR_IN */
     uint32 debounce;    /* 0: normal, 1: debounce */
     uint32 inverter;    /* 0: normal, 1: invert */
+    drv_extGpio_interruptType_t interruptEnable;
 } drv_extGpio_conf_t;
+
+typedef osal_isrret_t (*drv_extGpioIsr_cb_f)(void *pParam);
+
 
 /*
  * Macro Definition
  */
 
+#define EXT_GPIO_INTR_THREAD_NAME  "EXT_GPIO_INTR_THREAD"
+
+
 /*
  * Function Declaration
  */
 
-extern int32 drv_extGpio_reg_read(uint32 unit, uint32 dev, uint32 reg, uint32 *pData);
-extern int32 drv_extGpio_reg_write(uint32 unit, uint32 dev, uint32 reg, uint32 data);
+
+
+/* Function Name:
+ *      drv_extGpio_reg_read
+ * Description:
+ *      read external gpio device register
+ * Input:
+ *      unit - unit id
+ *      dev  - external GPIO dev id
+ *      reg  - register to read
+ * Output:
+ *      pData - read data
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
+ * Note:
+ *      None
+ * Changes:
+ *      None
+ */
+extern int32
+drv_extGpio_reg_read(uint32 unit, uint32 dev, uint32 reg, uint32 *pData);
+
+/* Function Name:
+ *      drv_extGpio_reg_write
+ * Description:
+ *      write external gpio device register
+ * Input:
+ *      unit - unit id
+ *      dev  - external GPIO dev id
+ *      reg  - register to write
+ *      data - write data
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
+ * Note:
+ *      None
+ * Changes:
+ *      None
+ */
+extern int32
+drv_extGpio_reg_write(uint32 unit, uint32 dev, uint32 reg, uint32 data);
 
 /* Function Name:
  *      drv_extGpio_devReady_get
@@ -134,7 +204,11 @@ extern int32 drv_extGpio_reg_write(uint32 unit, uint32 dev, uint32 reg, uint32 d
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -152,8 +226,12 @@ drv_extGpio_devReady_get(uint32 unit, uint32 dev, uint32 *pIsReady);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
  *      Get the access mode and relatived information from driver.
+ * Changes:
+ *      None
  */
 extern int32
 drv_extGpio_dev_get(uint32 unit, uint32 dev, drv_extGpio_devConf_t *pData);
@@ -171,8 +249,12 @@ drv_extGpio_dev_get(uint32 unit, uint32 dev, drv_extGpio_devConf_t *pData);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
  *      Specified the access mode and relatived information to driver.
+ * Changes:
+ *      None
  */
 extern int32
 drv_extGpio_dev_init(uint32 unit, uint32 dev, drv_extGpio_devConf_t *pData);
@@ -189,7 +271,11 @@ drv_extGpio_dev_init(uint32 unit, uint32 dev, drv_extGpio_devConf_t *pData);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -208,7 +294,11 @@ drv_extGpio_devEnable_get(uint32 unit, uint32 dev, rtk_enable_t *pEnable);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -226,7 +316,11 @@ drv_extGpio_devEnable_set(uint32 unit, uint32 dev, rtk_enable_t enable);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -245,7 +339,11 @@ drv_extGpio_syncEnable_get(uint32 unit, uint32 dev, rtk_enable_t *pEnable);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -263,8 +361,12 @@ drv_extGpio_syncEnable_set(uint32 unit, uint32 dev, rtk_enable_t enable);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
  *      The output value 1 means in progress and 0 means completed.
+ * Changes:
+ *      None
  */
 extern int32
 drv_extGpio_syncStatus_get(uint32 unit, uint32 dev, uint32 *pData);
@@ -281,7 +383,11 @@ drv_extGpio_syncStatus_get(uint32 unit, uint32 dev, uint32 *pData);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -300,7 +406,11 @@ drv_extGpio_sync_start(uint32 unit, uint32 dev);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -320,7 +430,11 @@ drv_extGpio_pin_get(uint32 unit, uint32 dev, uint32 gpioId, drv_extGpio_conf_t *
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -339,7 +453,11 @@ drv_extGpio_pin_init(uint32 unit, uint32 dev, uint32 gpioId, drv_extGpio_conf_t 
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -359,7 +477,11 @@ drv_extGpio_dataBit_get(uint32 unit, uint32 dev, uint32 gpioId, uint32 *pData);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -377,7 +499,11 @@ drv_extGpio_dataBit_set(uint32 unit, uint32 dev, uint32 gpioId, uint32 data);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -396,7 +522,11 @@ drv_extGpio_devRecovery_start(uint32 unit, uint32 dev);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -416,7 +546,11 @@ drv_extGpio_direction_get(uint32 unit, uint32 dev, uint32 gpioId, drv_gpio_direc
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380, 8390, 9300, 9310
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -436,7 +570,11 @@ drv_extGpio_direction_set(uint32 unit, uint32 dev, uint32 gpioId, drv_gpio_direc
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -455,7 +593,11 @@ drv_extGpio_i2c_init(uint32 unit, uint32 dev, uint32 i2c_clock, uint32 i2c_data)
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -474,7 +616,11 @@ drv_extGpio_i2c_get(uint32 unit, uint32 dev, uint32 *pI2c_clock, uint32 *pI2c_da
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
@@ -494,10 +640,61 @@ drv_extGpio_i2c_read(uint32 unit, uint32 dev, uint32 reg, uint32 *pData);
  * Return:
  *      RT_ERR_OK
  *      RT_ERR_FAILED
+ * Applicable:
+ *      8380
  * Note:
+ *      None
+ * Changes:
  *      None
  */
 extern int32
 drv_extGpio_i2c_write(uint32 unit, uint32 dev, uint32 reg, uint32 data);
+
+/* Function Name:
+ *      drv_extGpio_intrHandler_register
+ * Description:
+ *      Register External GPIO interrupt callback function for specified EXT GPIO pin
+ * Input:
+ *      unit               - unit id
+ *      dev                - external GPIO dev id
+ *      gpioId             - gpio id
+ *      extGpioIsrCallback - callback function
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Applicable:
+ *       9300, 9310
+ * Note:
+ *      None
+ * Changes:
+ *      None
+ */
+extern int32
+drv_extGpio_intrHandler_register(uint32 unit, uint32 dev, uint32 gpioId, drv_extGpioIsr_cb_f extGpioIsrCallback);
+
+/* Function Name:
+ *      drv_extGpio_intrHandler_unregister
+ * Description:
+ *      Unregister EXT GPIO interrupt callback function for specified GPIO pin
+ * Input:
+ *      unit               - unit id
+ *      dev                - external GPIO dev id
+ *      gpioId             - gpio id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Applicable:
+ *      9300, 9310
+ * Note:
+ *      None
+ * Changes:
+ *      None
+ */
+extern int32
+drv_extGpio_intrHandler_unregister(uint32 unit, uint32 dev, uint32 gpioId);
 
 #endif/*__DRV_EXT_GPIO_H__*/

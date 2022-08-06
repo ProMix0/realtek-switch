@@ -89,7 +89,8 @@
 #define PRID_IMP_34K		0x9500
 #define PRID_IMP_24KE		0x9600
 #define PRID_IMP_74K		0x9700
-
+#define PRID_IMP_1004K		0x9900
+#define PRID_IMP_INTERAPTIV_MP	0xa100
 /*
  * These are the PRID's for when 23:16 == PRID_COMP_SIBYTE
  */
@@ -196,12 +197,13 @@
 #define CPU_24K			58
 #define CPU_AU1200		59
 #define CPU_34K			60
-#define CPU_PR4450		61
-#define CPU_SB1A		62
-#define CPU_74K			63
-#define CPU_R14000		64
-#define CPU_LAST		64
-
+#define CPU_1004K		61
+#define CPU_PR4450		62
+#define CPU_SB1A		63
+#define CPU_74K			64
+#define CPU_R14000		65
+#define CPU_INTERAPTIV	66
+#define CPU_LAST		67
 /*
  * ISA Level encodings
  *

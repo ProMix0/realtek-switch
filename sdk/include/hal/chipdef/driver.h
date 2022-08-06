@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 53341 $
- * $Date: 2014-11-25 15:16:04 +0800 (Tue, 25 Nov 2014) $
+ * $Revision: 89490 $
+ * $Date: 2018-06-19 23:53:34 +0800 (Tue, 19 Jun 2018) $
  *
  * Purpose : driver symbol and data type definition in the SDK.
  *
@@ -38,17 +38,17 @@
 /* Definition type enum for major driver */
 typedef enum rt_driver_type_e
 {
-#if defined(CONFIG_SDK_RTL8389)
-    RT_DRIVER_RTL8389_A,
-#endif
-#if defined(CONFIG_SDK_RTL8328)
-    RT_DRIVER_RTL8328_A,
-#endif
 #if defined(CONFIG_SDK_RTL8390)
     RT_DRIVER_RTL8390_A,
 #endif
 #if defined(CONFIG_SDK_RTL8380)
     RT_DRIVER_RTL8380_A,
+#endif
+#if defined(CONFIG_SDK_RTL9310)
+    RT_DRIVER_RTL9310_A,
+#endif
+#if defined(CONFIG_SDK_RTL9300)
+    RT_DRIVER_RTL9300_A,
 #endif
     RT_DRIVER_END
 } rt_driver_type_t;
@@ -61,22 +61,26 @@ typedef struct rt_macdrv_s
     int32   (*fMdrv_miim_write)(uint32, rtk_port_t, uint32, uint32, uint32);
     int32   (*fMdrv_miim_park_read)(uint32, rtk_port_t, uint32, uint32, uint32, uint32 *);
     int32   (*fMdrv_miim_park_write)(uint32, rtk_port_t, uint32, uint32, uint32, uint32);
-    int32   (*fMdrv_miim_broadcast_write)(uint32, uint32, uint32, uint32);    
+    int32   (*fMdrv_miim_broadcast_write)(uint32, uint32, uint32, uint32);
     int32   (*fMdrv_miim_extParkPage_read)(uint32, rtk_port_t, uint32, uint32, uint32, uint32, uint32 *);
     int32   (*fMdrv_miim_extParkPage_write)(uint32, rtk_port_t, uint32,uint32, uint32, uint32, uint32);
-    int32   (*fMdrv_miim_extParkPage_portmask_write)(uint32, rtk_portmask_t, uint32,uint32, uint32, uint32, uint32);    
+    int32   (*fMdrv_miim_extParkPage_portmask_write)(uint32, rtk_portmask_t, uint32,uint32, uint32, uint32, uint32);
     int32   (*fMdrv_miim_mmd_read)(uint32, rtk_port_t, uint32, uint32, uint32 *);
     int32   (*fMdrv_miim_mmd_write)(uint32, rtk_port_t, uint32, uint32, uint32);
-    int32   (*fMdrv_miim_mmd_portmask_write)(uint32, rtk_portmask_t, uint32, uint32, uint32);   
+    int32   (*fMdrv_miim_mmd_portmask_write)(uint32, rtk_portmask_t, uint32, uint32, uint32);
     int32   (*fMdrv_table_read)(uint32, uint32, uint32, uint32 *);
     int32   (*fMdrv_table_write)(uint32, uint32, uint32, uint32 *);
     int32   (*fMdrv_port_probe)(uint32);
     int32   (*fMdrv_miim_portmask_write)(uint32, rtk_portmask_t, uint32, uint32, uint32);
     int32   (*fMdrv_miim_pollingEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
     int32   (*fMdrv_miim_pollingEnable_set)(uint32, rtk_port_t, rtk_enable_t);
-    int32   (*fMdrv_miim_globalPollingEnable_get)(uint32, rtk_enable_t *);
-    int32   (*fMdrv_miim_globalPollingEnable_set)(uint32, rtk_enable_t);	
-    int32   (*fMdrv_mac_serdes_rst)(uint32, uint32);	
+    int32   (*fMdrv_mac_serdes_rst)(uint32, uint32);
+    int32   (*fMdrv_mac_serdes_read)(uint32, uint32, uint32, uint32, uint32 *);
+    int32   (*fMdrv_mac_serdes_write)(uint32, uint32, uint32, uint32, uint32);
+    int32   (*fMdrv_smi_read)(uint32, uint32, uint32, uint32, uint32, uint32 *);
+    int32   (*fMdrv_smi_write)(uint32, uint32, uint32, uint32, uint32, uint32);
+    int32   (*fMdrv_miim_portSmiMdxProto_get)(uint32 unit, rtk_port_t port, drv_smi_mdxProtoSel_t *pProto);
+    int32   (*fMdrv_miim_portSmiMdxProto_set)(uint32 unit, rtk_port_t port, drv_smi_mdxProtoSel_t proto);
 } rt_macdrv_t;
 
 /* Define major driver structure */
@@ -107,17 +111,17 @@ typedef struct rt_driver_s
  */
 
 /* Declare the external major drivers */
-#if defined(CONFIG_SDK_RTL8389)
-extern rt_driver_t rtl8389_a_driver;
-#endif
-#if defined(CONFIG_SDK_RTL8328)
-extern rt_driver_t rtl8328_a_driver;
-#endif
-#if defined(CONFIG_SDK_RTL8390) 
+#if defined(CONFIG_SDK_RTL8390)
 extern rt_driver_t rtl8390_a_driver;
 #endif
 #if defined(CONFIG_SDK_RTL8380)
 extern rt_driver_t rtl8380_a_driver;
+#endif
+#if defined(CONFIG_SDK_RTL9310)
+extern rt_driver_t rtl9310_a_driver;
+#endif
+#if defined(CONFIG_SDK_RTL9300)
+extern rt_driver_t rtl9300_a_driver;
 #endif
 /*
  * Function Declaration

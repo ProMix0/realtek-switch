@@ -1,5 +1,5 @@
 #
-#	Makefile -- Build instructions for RTL8389
+#	Makefile -- Build instructions for RTL83xx
 #
 
 ROMFSIMG = $(IMAGEDIR)/romfs.img
@@ -21,7 +21,15 @@ MTDDEVICES = \
 	mtdblock4,b,31,4	mtdblock5,b,31,5	mtdchar4,c,90,4	mtdchar5,c,90,5	\
 	mtdblock6,b,31,6	mtdblock7,b,31,7	mtdchar6,c,90,6		mtdchar7,c,90,7	\
 	mtdblock8,b,31,8	mtdblock9,b,31,9	mtdchar8,c,90,8		mtdchar9,c,90,9 \
-	mtdblock10,b,31,10	mtdblock11,b,31,11	mtdchar10,c,90,10	mtdchar11,c,90,11
+	mtdblock10,b,31,10	mtdblock11,b,31,11	mtdchar10,c,90,10	mtdchar11,c,90,11 \
+	mtdblock12,b,31,12	mtdblock13,b,31,13	mtdchar12,c,90,12	mtdchar13,c,90,13 \
+	mtdblock14,b,31,14	mtdblock15,b,31,15	mtdchar14,c,90,14	mtdchar15,c,90,15 \
+	mtdblock16,b,31,16	mtdblock17,b,31,17	mtdchar16,c,90,16	mtdchar17,c,90,17 \
+	mtd0,c,90,0		mtd1,c,90,1		mtd2,c,90,2		mtd3,c,90,3 \
+	mtd4,c,90,4		mtd5,c,90,5		mtd6,c,90,6		mtd7,c,90,7 \
+	mtd8,c,90,8		mtd8,c,90,8		mtd9,c,90,9		mtd10,c,90,10 \
+	mtd11,c,90,11		mtd12,c,90,12		mtd13,c,90,13		mtd14,c,90,14 \
+	mtd15,c,90,15		mtd16,c,90,16		mtd17,c,90,17		mtd18,c,90,18
 
 DEVICES = \
 	tty,c,5,0	console,c,5,1	cua0,c,5,64	cua1,c,5,65 \
@@ -46,6 +54,9 @@ DEVICES = \
 	\
 	rtcore,c,200,0 \
 	ski,c,201,0 \
+	sda,b,8,0 	sda1,b,8,1	sda2,b,8,2	sda3,b,8,3 \
+	sdb,b,8,16 	sdb1,b,8,17	sdb2,b,8,18	sdb3,b,8,19 \
+	sdc,b,8,32 	sdc1,b,8,33	sdc2,b,8,34	sdc3,b,8,35 \
 	\
 	$(MTDDEVICES)
 
@@ -77,18 +88,18 @@ romfs:
 	$(ROMFSINST) -p 755 /etc/rc
 	$(ROMFSINST) -p 755 /etc/inittab
 	$(ROMFSINST) /etc/profile
-	$(ROMFSINST) /etc/services	
+	$(ROMFSINST) /etc/services
 	$(ROMFSINST) /etc/motd
 	$(ROMFSINST) /etc/passwd
 	echo "$(VERSIONSTR) -- " `date` > $(ROMFSDIR)/etc/version
-	sed -n '/branches\/sdk\/sdk-integrate-8390-8380$$/s/\/svn\/CN\/Switch\/\!svn\/ver\///p' $(ROOTDIR)/../../.svn/all-wcprops | sed -n 's/\/branches\/sdk\/sdk-integrate-8390-8380//p' > $(ROMFSDIR)/etc/revision
-	
+#	sed -n '/branches\/sdk\/sdk-integrate-8390-8380$$/s/\/svn\/CN\/Switch\/\!svn\/ver\///p' $(ROOTDIR)/../../.svn/all-wcprops | sed -n 's/\/branches\/sdk\/sdk-integrate-8390-8380//p' > $(ROMFSDIR)/etc/revision
+
 image:
 	[ -d $(IMAGEDIR) ] || mkdir -p $(IMAGEDIR)
 	genromfs -v -V "ROMdisk" -f $(ROMFSIMG) -d $(ROMFSDIR)
-	$(CROSS_COMPILE)ld -r -o $(ROOTDIR)/$(LINUXDIR)/romfs.o -b binary $(ROMFSIMG) 
+	$(CROSS_COMPILE)ld -r -o $(ROOTDIR)/$(LINUXDIR)/romfs.o -b binary $(ROMFSIMG)
 	$(CROSS_COMPILE)objcopy -O binary -R .note -R .comment -S $(ROOTDIR)/$(LINUXDIR)/linux $(IMAGEDIR)/image.ram
-	cat $(IMAGEDIR)/image.ram $(ROMFSIMG) > $(IMAGE)	
+	cat $(IMAGEDIR)/image.ram $(ROMFSIMG) > $(IMAGE)
 	$(ROOTDIR)/tools/cksum -b -o 2 $(IMAGE) >> $(IMAGE)
 	BSS=`$(CROSS_COMPILE)objdump --headers $(ROOTDIR)/$(LINUXDIR)/linux | \
 	  grep .bss` ; \
@@ -97,4 +108,4 @@ image:
 	  --adjust-section-vma=.romfs=$${ADDR} --no-adjust-warnings \
 	  --set-section-flags=.romfs=alloc,load,data   \
 	  $(ROOTDIR)/$(LINUXDIR)/linux $(ELFIMAGE) 2> /dev/null
-     
+

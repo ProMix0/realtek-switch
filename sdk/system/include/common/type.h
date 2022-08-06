@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 21040 $
- * $Date: 2011-08-18 18:46:28 +0800 (Thu, 18 Aug 2011) $
+ * $Revision: 91355 $
+ * $Date: 2018-08-13 21:54:45 +0800 (Mon, 13 Aug 2018) $
  *
  * Purpose : Definition the basic types in the SDK.
  *
@@ -24,6 +24,9 @@
 /*
  * Symbol Definition
  */
+
+#define USING_RTSTK_PKT_AS_RAIL
+
 
 #ifndef NULL
 #define NULL 0
@@ -45,8 +48,6 @@
 #define IP6_ADDR_LEN    16
 #endif
 
-#define RTK_MAX_NUM_OF_UNIT                         1
-#define RTK_MAX_UNIT_ID                             (RTK_MAX_NUM_OF_UNIT - 1)
 
 /*
  * Data Type Declaration

@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2009 Realtek Semiconductor Corp. 
+# Copyright (C) 2009 Realtek Semiconductor Corp.
 #
 # Makefile for SDK Unit Test Directory
 #
@@ -44,7 +44,6 @@ DALTEST_OBJ := \
         $(DALTEST_DIR)/dal_qos_test_case.o \
         $(DALTEST_DIR)/dal_eee_test_case.o \
         $(DALTEST_DIR)/dal_flowctrl_test_case.o \
-        $(DALTEST_DIR)/dal_dot1x_test_case.o \
         $(DALTEST_DIR)/dal_rate_test_case.o \
         $(DALTEST_DIR)/dal_l2_test_case.o \
         $(DALTEST_DIR)/dal_trunk_test_case.o \
@@ -52,15 +51,12 @@ DALTEST_OBJ := \
         $(DALTEST_DIR)/dal_stp_test_case.o \
         $(DALTEST_DIR)/dal_trap_test_case.o \
         $(DALTEST_DIR)/dal_port_test_case.o \
-        $(DALTEST_DIR)/dal_svlan_test_case.o \
-        $(DALTEST_DIR)/dal_filter_test_case.o \
         $(DALTEST_DIR)/dal_stat_test_case.o \
         $(DALTEST_DIR)/dal_mirror_test_case.o \
         $(DALTEST_DIR)/dal_mpls_test_case.o \
         $(DALTEST_DIR)/dal_time_test_case.o \
         $(DALTEST_DIR)/dal_led_test_case.o \
         $(DALTEST_DIR)/dal_acl_test_case.o \
-        $(DALTEST_DIR)/dal_pie_test_case.o \
         $(DALTEST_DIR)/dal_l3_test_case.o \
         $(DALTEST_DIR)/dal_sec_test_case.o \
         $(DALTEST_DIR)/dal_oam_test_case.o
@@ -72,6 +68,7 @@ TARGET = sdktest
 
 ALL_OBJ := $(SDKTEST_OBJ) $(OSALTEST_OBJ) $(HALTEST_OBJ) $(DALTEST_OBJ) $(NICTEST_OBJ) $(COMMONUTIL_OBJ)
 
+EXTRA_CFLAGS += -DRTK_LKM
 obj-$(CONFIG_SDK_DRIVER_TEST) += $(TARGET).o
 $(TARGET)-objs := $(ALL_OBJ)
 

@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 30055 $
- * $Date: 2012-06-19 15:33:08 +0800 (Tue, 19 Jun 2012) $
+ * $Revision: 72662 $
+ * $Date: 2016-10-21 17:33:32 +0800 (Fri, 21 Oct 2016) $
  *
  * Purpose : All header files of customer API will be located in this file.
  *
@@ -24,8 +24,8 @@
 
 /*
  * Include Files
- *      Any customer added header file which will be called by other RTK 
- *      processes that not include by customer API, please add the header 
+ *      Any customer added header file which will be called by other RTK
+ *      processes that not include by customer API, please add the header
  *      files in this customer_api.h.
  */
 #include <rtk/customer/customer_api_demo.h>
@@ -47,7 +47,7 @@
 /* Function Name:
  *      rtk_customer_api_init
  * Description:
- *      This API is hooked in RTK initial flow already, and customer can fill the 
+ *      This API is hooked in RTK initial flow already, and customer can fill the
  *      initial process in this API.
  * Input:
  *      unit            - unit id
@@ -57,16 +57,16 @@
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  *      RT_ERR_UNIT_ID               - invalid unit id
- *      RT_ERR_OUT_OF_RANGE     - dumped table index is out of range 
+ *      RT_ERR_OUT_OF_RANGE     - dumped table index is out of range
  * Applicable:
- *      
+ *
  * Note:
- * 	  This API is exported to other kernel module, then other modules can 
+ * 	  This API is exported to other kernel module, then other modules can
  *      initial the customer API part, too.
  */
 
 extern int32
-rtk_customer_api_init(uint32 unit);
+rtk_customer_api_init(void);
 
 
 #endif /* __RTK_CUSTOMER_API_H__ */

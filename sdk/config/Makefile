@@ -1,11 +1,12 @@
 ############################################################################
+SDK_AUTOCONG_H=sdk_autoconf.h
 
 all:
 
 clean:
 	$(MAKE) -C $(SDK_SCRIPTSDIR) clean
 	$(MAKE) -C $(SDK_SCRIPTSDIR)/lxdialog clean
-	@rm -f config.tk autoconf.h .config .config.old $(SDK_INC_COMMON)/rt_autoconf.h
+	@rm -f config.tk autoconf.h .config .config.old $(SDK_INC_COMMON)/$(SDK_AUTOCONG_H)
 
 ############################################################################
 #
@@ -54,7 +55,7 @@ config:
 	@HELP_FILE=Configure.help \
 		AUTOCONF_FILE=autoconf.h \
 		$(CONFIG_SHELL) $(SDK_SCRIPTSDIR)/Configure config.in
-	@cp autoconf.h $(SDK_INC_COMMON)/rt_autoconf.h
+	@cp autoconf.h $(SDK_INC_COMMON)/$(SDK_AUTOCONG_H)
 
 menuconfig:
 	@$(CONFIG_SHELL) -n config.in
@@ -62,9 +63,9 @@ menuconfig:
 	@HELP_FILE=Configure.help \
 		AUTOCONF_FILE=autoconf.h \
 			$(CONFIG_SHELL) $(SDK_SCRIPTSDIR)/Menuconfig config.in
-	@cp autoconf.h $(SDK_INC_COMMON)/rt_autoconf.h
+	@cp autoconf.h $(SDK_INC_COMMON)/$(SDK_AUTOCONG_H)
 
 sdkconfig: menuconfig
-	
+
 ############################################################################
 

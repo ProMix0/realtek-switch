@@ -304,6 +304,7 @@ struct nand_hw_control {
  * @steps:	number of ecc steps per page
  * @size:	data bytes per ecc step
  * @bytes:	ecc bytes per step
+ * @strength:	max number of correctible bits per ECC step
  * @total:	total number of ecc bytes per page
  * @prepad:	padding information for syndrome based ecc generators
  * @postpad:	padding information for syndrome based ecc generators
@@ -325,6 +326,7 @@ struct nand_ecc_ctrl {
 	int			size;
 	int			bytes;
 	int			total;
+	int			strength;
 	int			prepad;
 	int			postpad;
 	struct nand_ecclayout	*layout;
@@ -470,7 +472,7 @@ struct nand_chip {
 	int		chip_delay;
 	unsigned int	options;
 
-//	int		page_shift;
+	int		page_shift;
 	int		chunk_shift;
 	
 	int		phys_erase_shift;
@@ -566,7 +568,8 @@ struct nand_manufacturers {
 	char * name;
 };
 
-extern const struct nand_flash_dev nand_flash_ids[];
+//extern const struct nand_flash_dev nand_flash_ids[];
+extern struct nand_flash_dev nand_flash_ids[];
 extern const struct nand_manufacturers nand_manuf_ids[];
 
 extern int nand_scan_bbt(struct mtd_info *mtd, struct nand_bbt_descr *bd);

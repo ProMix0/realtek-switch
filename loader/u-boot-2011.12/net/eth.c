@@ -87,12 +87,6 @@ int board_eth_init(bd_t *bis) __attribute__((weak, alias("__def_eth_init")));
 
 extern int mv6436x_eth_initialize(bd_t *);
 extern int mv6446x_eth_initialize(bd_t *);
-#if defined(CONFIG_RTL8390)
-extern int rtl8390_initialize(bd_t*);
-#endif
-#if defined(CONFIG_RTL8380)
-extern int rtl8380_initialize(bd_t*);
-#endif
 
 #ifdef CONFIG_API
 extern void (*push_packet)(volatile void *, int);
@@ -284,12 +278,6 @@ int eth_initialize(bd_t *bis)
 #if defined(CONFIG_DB64460) || defined(CONFIG_P3Mx)
 	mv6446x_eth_initialize(bis);
 #endif
-#if defined(CONFIG_RTL8390)
-	rtl8390_initialize(bis);
-#endif
-#if defined(CONFIG_RTL8380)
-	rtl8380_initialize(bis);
-#endif
 
 	if (!eth_devices) {
 		puts ("No ethernet found.\n");
@@ -431,7 +419,7 @@ int eth_send(volatile void *packet, int length)
 
 	return eth_current->send(eth_current, packet, length);
 }
-
+#if 1 /*Nobody uses loader eth loopback*/
 int eth_recv(unsigned char **pkt, int max_len,int *port)
 {
 	if (!eth_current)
@@ -439,6 +427,7 @@ int eth_recv(unsigned char **pkt, int max_len,int *port)
 
 	return swnic_rx_pkt(eth_current, pkt, max_len,port);
 }
+#endif
 
 int eth_rx(void)
 {

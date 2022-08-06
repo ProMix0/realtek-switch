@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp.
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
@@ -9,8 +9,8 @@
  * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
  * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 53061 $
- * $Date: 2014-11-14 16:25:10 +0800 (Fri, 14 Nov 2014) $
+ * $Revision: 96036 $
+ * $Date: 2019-03-27 21:57:46 +0800 (Wed, 27 Mar 2019) $
  *
  * Purpose : PHY symbol and data type definition in the SDK.
  *
@@ -25,6 +25,7 @@
 #include <common/rt_autoconf.h>
 #include <rtk/port.h>
 #include <rtk/diag.h>
+#include <osal/phy_osal.h>
 
 /*
  * Symbol Definition
@@ -52,25 +53,51 @@
 #define PHY_IDENT_MODEL_TYPE_SER        (2)
 #define PHY_IDENT_MODEL_ID_OFFSET       (4)
 
+/* Get PHY model number and revision number value from identifier register reg 2 */
+#define PHY_IDENT_MODEL_NUM(_reg3_data)         ((_reg3_data & ModelNumber_MASK) >> ModelNumber_OFFSET)
+#define PHY_IDENT_REV_NUM(_reg3_data)           ((_reg3_data & RevisionNumber_MASK) >> RevisionNumber_OFFSET)
+
 #define PHY_MODEL_ID_RTL8208G           (0x08)
-#define PHY_MODEL_ID_RTL8214F           (0x14)
-#define PHY_MODEL_ID_RTL8214            (0x14)
-#define PHY_MODEL_ID_RTL8218_TC         (0x00) /* Test Chip */
-#define PHY_MODEL_ID_RTL8218            (0x18)
-#define PHY_MODEL_ID_RTL8201            (0x8201)
-#define PHY_MODEL_ID_RTL8212F           (0x13)
-#define PHY_MODEL_ID_RTL8208D_INT       (0x20) /* New PHY for RTL8328M internal */
 #define PHY_MODEL_ID_RTL8208D_EXT       (0x08)
+#define PHY_MODEL_ID_RTL8208L           (0x08)
 #define PHY_MODEL_ID_RTL8218B_INT       (0x24) /* For RTL8380M internal phy*/
+#define PHY_MODEL_ID_RTL8208L_INT       (0x24) /* For RTL8330/RTL8332 internal phy */
 #define PHY_MODEL_ID_RTL8218B_EXT       (0x18)
+#define PHY_MODEL_ID_RTL8218D           (0x18)
 #define PHY_MODEL_ID_RTL8218FB          (0x18)
-#define PHY_MODEL_ID_RTL8218C_EXT       (0x18)
+#define PHY_MODEL_ID_RTL8214FC          (0x18)
+#define PHY_MODEL_ID_RTL8214C           (0x14)
+#define PHY_MODEL_ID_RTL8214B           (0x14)
+#define PHY_MODEL_ID_RTL8212B           (0x14)
+#define PHY_MODEL_ID_RTL8214FB          (0x14)
+#define PHY_MODEL_ID_RTL8295            (0x2B)
+#define PHY_MODEL_ID_RTL8295R           (0x2B)
+#define PHY_MODEL_ID_RTL8214QF          (0x2B)
+#define PHY_MODEL_ID_RTL8284            (0x2D)
+#define PHY_MODEL_ID_RTL8226            (0x03)
+#define PHY_MODEL_ID_CUST1              (0xC001)
+#define PHY_MODEL_ID_CUST2              (0xC002)
+#define PHY_MODEL_ID_CUST3              (0xC003)
+#define PHY_MODEL_ID_CUST4              (0xC004)
+#define PHY_MODEL_ID_CUST5              (0xC005)
+#define PHY_MODEL_ID_NULL               (0x0)
 
 
 #define PHY_REV_NO_A                    (0)
 #define PHY_REV_NO_B                    (1)
 #define PHY_REV_NO_C                    (2)
 #define PHY_REV_NO_D                    (3)
+#define PHY_REV_NO_E                    (4)
+#define PHY_REV_NO_F                    (5)
+#define PHY_REV_NO_G                    (6)
+
+#define PHY_FIBER_RX_STATUS_0           (0)
+#define PHY_FIBER_RX_STATUS_1           (1)
+#define PHY_FIBER_RX_STATUS_2           (2)
+
+#define PHY_FIBER_TX_STATUS_0           (0)
+#define PHY_FIBER_TX_STATUS_1           (1)
+
 
 #define PHY_IDENT_RTL8208G  (PHY_MODEL_ID_RTL8208G << PHY_IDENT_MODEL_ID_OFFSET)|\
                             (PHY_REV_NO_A)
@@ -78,14 +105,8 @@
 #define PHY_IDENT_RTL8208GB (PHY_MODEL_ID_RTL8208G << PHY_IDENT_MODEL_ID_OFFSET)|\
                             (PHY_REV_NO_B)
 
-#define PHY_IDENT_RTL8214F  (PHY_MODEL_ID_RTL8214F << PHY_IDENT_MODEL_ID_OFFSET)|\
-                            (PHY_REV_NO_A)
-
 #define PHY_IDENT_RTL8214FB (PHY_MODEL_ID_RTL8214F << PHY_IDENT_MODEL_ID_OFFSET)|\
                             (PHY_REV_NO_B)
-
-#define PHY_IDENT_RTL8214   (PHY_MODEL_ID_RTL8214 << PHY_IDENT_MODEL_ID_OFFSET)|\
-                            (PHY_REV_NO_A)
 
 #define PHY_IDENT_RTL8214B  (PHY_MODEL_ID_RTL8214 << PHY_IDENT_MODEL_ID_OFFSET)|\
                             (PHY_REV_NO_B)
@@ -93,11 +114,101 @@
 #define PHY_IDENT_RTL8218   (PHY_MODEL_ID_RTL8218 << PHY_IDENT_MODEL_ID_OFFSET)|\
                             (PHY_REV_NO_A)
 
-#define PHY_IDENT_RTL8212F  (PHY_MODEL_ID_RTL8212F << PHY_IDENT_MODEL_ID_OFFSET)|\
-                            (PHY_REV_NO_A)
-
 #define PHY_IDENT_RTL8208D  (PHY_MODEL_ID_RTL8208D_INT << PHY_IDENT_MODEL_ID_OFFSET)|\
                             (PHY_REV_NO_A)
+
+typedef enum phy_type_e {
+    RTK_PHYTYPE_NONE = 0,       /* no phy connected */
+    RTK_PHYTYPE_RTL8208D,
+    RTK_PHYTYPE_RTL8208G,
+    RTK_PHYTYPE_RTL8208L,
+    RTK_PHYTYPE_RTL8208L_INT,   /* For RTL8330/RTL8332 internal PHY */
+    RTK_PHYTYPE_RTL8212B,
+    RTK_PHYTYPE_RTL8214FB,
+    RTK_PHYTYPE_RTL8214B,
+    RTK_PHYTYPE_RTL8214FC,
+    RTK_PHYTYPE_RTL8214C,
+    RTK_PHYTYPE_RTL8218B,
+    RTK_PHYTYPE_RTL8218FB,
+    RTK_PHYTYPE_RTL8218D,
+    RTK_PHYTYPE_RTL8295R,
+    RTK_PHYTYPE_RTL8214QF,
+    RTK_PHYTYPE_RTL8218D_NMP,
+    RTK_PHYTYPE_RTL8295R_C22,
+    RTK_PHYTYPE_RTL8214QF_NC5,
+    RTK_PHYTYPE_RTL8284,
+    RTK_PHYTYPE_RTL8226,
+    RTK_PHYTYPE_SERDES,
+    RTK_PHYTYPE_CUST1,
+    RTK_PHYTYPE_CUST2,
+    RTK_PHYTYPE_CUST3,
+    RTK_PHYTYPE_CUST4,
+    RTK_PHYTYPE_CUST5,
+    RTK_PHYTYPE_UNKNOWN,        /* phy connected, but unknown type */
+    RTK_PHYTYPE_INVALID,        /* somehting wrong in hardware profile */
+    RTK_PHYTYPE_END,
+} phy_type_t;
+
+#define RTK_PHYTYPE_STRING_NONE             "NONE"
+#define RTK_PHYTYPE_STRING_RTL8208D         "8208D"
+#define RTK_PHYTYPE_STRING_RTL8208G         "8208G"
+#define RTK_PHYTYPE_STRING_RTL8208L         "8208L"
+#define RTK_PHYTYPE_STRING_RTL8208L_INT     "8208L_INT"
+#define RTK_PHYTYPE_STRING_RTL8212B         "8212B"
+#define RTK_PHYTYPE_STRING_RTL8214FB        "8214FB"
+#define RTK_PHYTYPE_STRING_RTL8214B         "8214B"
+#define RTK_PHYTYPE_STRING_RTL8214FC        "8214FC"
+#define RTK_PHYTYPE_STRING_RTL8214C         "8214C"
+#define RTK_PHYTYPE_STRING_RTL8218B         "8218B"
+#define RTK_PHYTYPE_STRING_RTL8218FB        "8218FB"
+#define RTK_PHYTYPE_STRING_RTL8218D         "8218D"
+#define RTK_PHYTYPE_STRING_RTL8295R         "8295R"
+#define RTK_PHYTYPE_STRING_RTL8214QF        "8214QF"
+#define RTK_PHYTYPE_STRING_RTL8218D_NMP     "RTL8218D_NMP"
+#define RTK_PHYTYPE_STRING_RTL8295R_C22     "RTL8295R_C22"
+#define RTK_PHYTYPE_STRING_RTL8214QF_NC5    "RTL8214QF_NC5"
+#define RTK_PHYTYPE_STRING_RTL8284          "RTL8284"
+#define RTK_PHYTYPE_STRING_RTL8226          "RTL8226"
+#define RTK_PHYTYPE_STRING_SERDES           "SERDES"
+#define RTK_PHYTYPE_STRING_CUST1            "CUST1"
+#define RTK_PHYTYPE_STRING_CUST2            "CUST2"
+#define RTK_PHYTYPE_STRING_CUST3            "CUST3"
+#define RTK_PHYTYPE_STRING_CUST4            "CUST4"
+#define RTK_PHYTYPE_STRING_CUST5            "CUST5"
+#define RTK_PHYTYPE_STRING_UNKNOWN          "UNKNOWN"
+#define RTK_PHYTYPE_STRING_INVALID          "INVALID"
+#define RTK_PHYTYPE_STRING_END              "END"
+
+#define RTK_PHYTYPE_STRING                         \
+    (uint8 *)RTK_PHYTYPE_STRING_NONE,              \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8208D,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8208G,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8208L,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8208L_INT,      \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8212B,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8214FB,         \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8214B,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8214FC,         \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8214C,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8218B,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8218FB,         \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8218D,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8295R,          \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8214QF,         \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8218D_NMP,      \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8295R_C22,      \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8214QF_NC5,     \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8284,           \
+    (uint8 *)RTK_PHYTYPE_STRING_RTL8226,           \
+    (uint8 *)RTK_PHYTYPE_STRING_SERDES,            \
+    (uint8 *)RTK_PHYTYPE_STRING_CUST1,             \
+    (uint8 *)RTK_PHYTYPE_STRING_CUST2,             \
+    (uint8 *)RTK_PHYTYPE_STRING_CUST3,             \
+    (uint8 *)RTK_PHYTYPE_STRING_CUST4,             \
+    (uint8 *)RTK_PHYTYPE_STRING_CUST5,             \
+    (uint8 *)RTK_PHYTYPE_STRING_UNKNOWN,           \
+    (uint8 *)RTK_PHYTYPE_STRING_INVALID,           \
+    (uint8 *)RTK_PHYTYPE_STRING_END                \
 
 /* PHY register definition */
 #define PHY_CONTROL_REG                         0
@@ -276,6 +387,22 @@
 #define _1000Base_THalfDuplex_OFFSET                    (8)
 #define _1000Base_THalfDuplex_MASK                      (0x1U<<_1000Base_THalfDuplex_OFFSET)
 
+/* Register 10: 1000Base-T Status Register */
+#define MasterSlaveConfigurationFault_OFFSET            (15)
+#define MasterSlaveConfigurationFault_MASK              (0x1U<<MasterSlaveConfigurationFault_OFFSET)
+#define MasterSlaveConfigurationResolution_OFFSET       (14)
+#define MasterSlaveConfigurationResolution_MASK         (0x1U<<MasterSlaveConfigurationResolution_OFFSET)
+#define LocalReceiverStatus_OFFSET                      (13)
+#define LocalReceiverStatus_MASK                        (0x1U<<LocalReceiverStatus_OFFSET)
+#define LocalRemoteStatus_OFFSET                        (12)
+#define LocalRemoteStatus_MASK                          (0x1U<<LocalRemoteStatus_OFFSET)
+#define _1000Base_TLinkPartnerFullDuplex_OFFSET         (11)
+#define _1000Base_TLinkPartnerFullDuplex_MASK           (0x1U<<_1000Base_TLinkPartnerFullDuplex_OFFSET)
+#define _1000Base_TLinkPartnerHalfDuplex_OFFSET         (10)
+#define _1000Base_TLinkPartnerHalfDuplex_MASK           (0x1U<<_1000Base_TLinkPartnerHalfDuplex_OFFSET)
+#define IdleErrorCount_OFFSET                           (0)
+#define IdleErrorCount_MASK                             (0xffU<<IdleErrorCount_OFFSET)
+
 /* Register 15: Extended Status */
 #define _1000BaseX_FullDuplex_R15_OFFSET                (15)
 #define _1000BaseX_FullDuplex_R15_MASK                  (0x1U<<_1000BaseX_FullDuplex_R15_OFFSET)
@@ -288,117 +415,78 @@
 
 #define RTCT_CHECKBUSY_TIMES    12
 
+
+#define PHY_RESL_REG_REAL_TIME_JABBER_OFFSET                    0
+#define PHY_RESL_REG_REAL_TIME_JABBER_MASK                      (0x1 << PHY_RESL_REG_REAL_TIME_JABBER_OFFSET)
+#define PHY_RESL_REG_MDI_OFFSET                                 1
+#define PHY_RESL_REG_MDI_MASK                                   (0x1 << PHY_RESL_REG_MDI_OFFSET)
+#define PHY_RESL_REG_LINK_OFFSET                                2
+#define PHY_RESL_REG_LINK_MASK                                  (0x1 << PHY_RESL_REG_LINK_OFFSET)
+#define PHY_RESL_REG_DUPLEX_OFFSET                              3
+#define PHY_RESL_REG_DUPLEX_MASK                                (0x1 << PHY_RESL_REG_DUPLEX_OFFSET)
+#define PHY_RESL_REG_SPEED0_OFFSET                              4
+#define PHY_RESL_REG_SPEED0_MASK                                (0x3 << PHY_RESL_REG_SPEED0_OFFSET)
+#define PHY_RESL_REG_TX_PAUSE_OFFSET                            6
+#define PHY_RESL_REG_TX_PAUSE_MASK                              (0x1 << PHY_RESL_REG_TX_PAUSE_OFFSET)
+#define PHY_RESL_REG_RX_PAUSE_OFFSET                            7
+#define PHY_RESL_REG_RX_PAUSE_MASK                              (0x1 << PHY_RESL_REG_RX_PAUSE_OFFSET)
+#define PHY_RESL_REG_EEE_CAP_OFFSET                             8
+#define PHY_RESL_REG_EEE_CAP_MASK                               (0x1 << PHY_RESL_REG_EEE_CAP_OFFSET)
+#define PHY_RESL_REG_SPEED1_OFFSET                              9
+#define PHY_RESL_REG_SPEED1_MASK                                (0x3 << PHY_RESL_REG_SPEED1_OFFSET)
+#define PHY_RESL_REG_MASTER_SLAVE_OFFSET                        11
+#define PHY_RESL_REG_MASTER_SLAVE_MASK                          (0x1 << PHY_RESL_REG_MASTER_SLAVE_OFFSET)
+#define PHY_RESL_REG_NWAY_ENABLE_OFFSET                         12
+#define PHY_RESL_REG_NWAY_ENABLE_MASK                           (0x1 << PHY_RESL_REG_NWAY_ENABLE_OFFSET)
+#define PHY_RESL_REG_LDPS_STATE_OFFSET                          14
+#define PHY_RESL_REG_LDPS_STATE_MASK                            (0x1 << PHY_RESL_REG_LDPS_STATE_OFFSET)
+
+
+#define PHY_RESL_STS_MDI(status)       ((status & PHY_RESL_REG_MDI_MASK)?PORT_CROSSOVER_MODE_MDIX:PORT_CROSSOVER_MODE_MDI)
+#define PHY_RESL_STS_LINK(status)      ((status & PHY_RESL_REG_LINK_MASK)?PORT_LINKUP:PORT_LINKDOWN)
+#define PHY_RESL_STS_DUPLEX(status)    ((status & PHY_RESL_REG_DUPLEX_MASK)?PORT_FULL_DUPLEX:PORT_HALF_DUPLEX)
+#define PHY_RESL_STS_TXPAUSE(status)   ((status & PHY_RESL_REG_TX_PAUSE_MASK)?1:0)
+#define PHY_RESL_STS_RXPAUSE(status)   ((status & PHY_RESL_REG_RX_PAUSE_MASK)?1:0)
+#define PHY_RESL_STS_EEECAP(status)    ((status & PHY_RESL_REG_EEE_CAP_MASK)?1:0)
+#define PHY_RESL_STS_SPEED(status)      _phy_resolutionResult2Speed_get(status)
+
 /*
  * Data Type Definition
  */
 
-/* enum for supported phy device */
-typedef enum rt_supported_phy_e
-{
-#if defined(CONFIG_SDK_RTL8208)
-    RT_PHY_RTL8208G,
-    RT_PHY_RTL8208GB,
-#endif
-#if (defined(CONFIG_SDK_RTL8214F) || defined(CONFIG_SDK_RTL8214))
-    RT_PHY_RTL8214F,
-    RT_PHY_RTL8214,
-#endif
-#if defined(CONFIG_SDK_RTL8201)
-    RT_PHY_RTL8201C,
-#endif
-#if defined(CONFIG_SDK_RTL8218)
-    RT_PHY_RTL8218TC,
-    RT_PHY_RTL8218,
-#endif
-#if defined(CONFIG_SDK_RTL8212F)
-    RT_PHY_RTL8212F,
-#endif
-#if (defined(CONFIG_SDK_RTL8214FB) || defined(CONFIG_SDK_RTL8214B) || defined(CONFIG_SDK_RTL8212B))
-    RT_PHY_RTL8214FB,
-    RT_PHY_RTL8214B,
-    RT_PHY_RTL8212B,
-#endif
-#if defined(CONFIG_SDK_RTL8328)
-    RT_PHY_RTL8208D,
-#endif
-#if (defined(CONFIG_SDK_RTL8218B) || defined(CONFIG_SDK_RTL8218FB) || defined(CONFIG_SDK_RTL8214FC))
-    RT_PHY_RTL8218B,
-    RT_PHY_RTL8218FB,
-    RT_PHY_RTL8214FC,
-#endif
-    RT_PHY_END
-}rt_supported_phy_t;
-
 /* enum for supported phy driver */
 typedef enum rt_supported_phydrv_e
 {
-#if defined(CONFIG_SDK_RTL8208)
     RT_PHYDRV_RTL8208G,
-#endif
-#if (defined(CONFIG_SDK_RTL8214F) || defined(CONFIG_SDK_RTL8214))
-    RT_PHYDRV_RTL8214F,
-    RT_PHYDRV_RTL8214,
-#endif
-#if defined(CONFIG_SDK_RTL8201)
-    RT_PHYDRV_RTL8201,
-#endif
-#if (defined(CONFIG_SDK_RTL8218) || defined(CONFIG_SDK_RTL8218B))
-    RT_PHYDRV_RTL8218,
-#endif
-#if defined(CONFIG_SDK_RTL8212F)
-    RT_PHYDRV_RTL8212F,
-#endif
-#if defined(CONFIG_SDK_RTL8389)
-    RT_PHYDRV_RTL8389_SERDES_GE,
-#endif
-#if defined(CONFIG_SDK_RTL8208)
     RT_PHYDRV_RTL8208D,
-#endif
-#if defined(CONFIG_SDK_RTL8328) || defined(CONFIG_SDK_RTL8208)
-    RT_PHYDRV_RTL8328_INT_FE,
-#endif
-#if (defined(CONFIG_SDK_RTL8214FB) || defined(CONFIG_SDK_RTL8214B) || defined(CONFIG_SDK_RTL8212B))
     RT_PHYDRV_RTL8214FB,
     RT_PHYDRV_RTL8214B,
     RT_PHYDRV_RTL8212B,
-#endif
-#if defined(CONFIG_SDK_RTL8328)
-    RT_PHYDRV_RTL8328_SERDES_GE,
-#endif
-#if defined(CONFIG_SDK_RTL8380)
     RT_PHYDRV_RTL8380_SERDES_GE,
-#endif
-#if defined(CONFIG_SDK_RTL8380) || defined(CONFIG_SDK_RTL8218B)
     RT_PHYDRV_RTL8380_INT_GE,
-#endif
-#if defined(CONFIG_SDK_RTL8218B)
     RT_PHYDRV_RTL8218B,
     RT_PHYDRV_RTL8218FB,
-    RT_PHYDRV_RTL8214FC,
     RT_PHYDRV_RTL8218FB_MP,
+    RT_PHYDRV_RTL8214FC,
     RT_PHYDRV_RTL8214FC_MP,
-#endif
-#if defined(CONFIG_SDK_RTL8218C)
-    RT_PHYDRV_RTL8218C,
-#endif
-#if defined(CONFIG_SDK_RTL8390)
+    RT_PHYDRV_RTL8218D,
     RT_PHYDRV_RTL8390_SERDES_GE,
     RT_PHYDRV_RTL8390_SERDES_10GE,
-#endif
+    RT_PHYDRV_RTL8214C,
+    RT_PHYDRV_RTL9300_SERDES,
+    RT_PHYDRV_RTL9300_INT_GE,
+    RT_PHYDRV_RTL9310_SERDES,
+    RT_PHYDRV_RTL8295R,
+    RT_PHYDRV_RTL8214QF,
+    RT_PHYDRV_RTL8284,
+    RT_PHYDRV_RTL8226,
+    RT_PHYDRV_CUST1,
+    RT_PHYDRV_CUST2,
+    RT_PHYDRV_CUST3,
+    RT_PHYDRV_CUST4,
+    RT_PHYDRV_CUST5,
     RT_PHYDRV_END
 } rt_supported_phydrv_t;
-
-typedef enum rt_phy_aflags_e
-{
-    RT_PHY_AFLAG_COMBO = 0,
-    RT_PHY_AFLAG_FIBER,
-    RT_PHY_AFLAG_10G_SERDES,
-} rt_phy_aflags_t;
-
-#define PHY_AFLAG_NULL          (0)
-#define PHY_AFLAG_COMBO         (1 << RT_PHY_AFLAG_COMBO)
-#define PHY_AFLAG_FIBER         (1 << RT_PHY_AFLAG_FIBER)
-#define PHY_AFLAG_10G_SERDES    (1 << RT_PHY_AFLAG_10G_SERDES)
 
 /* definition phy driver structure */
 typedef struct rt_phydrv_s
@@ -424,7 +512,7 @@ typedef struct rt_phydrv_s
     int32   (*fPhydrv_eeeEnable_set)(uint32, rtk_port_t, rtk_enable_t);
     int32   (*fPhydrv_crossOverMode_get)(uint32, rtk_port_t, rtk_port_crossOver_mode_t *);
     int32   (*fPhydrv_crossOverMode_set)(uint32, rtk_port_t, rtk_port_crossOver_mode_t);
-    int32   (*fPhydrv_crossOverStatus_get)(uint32, rtk_port_t, rtk_port_crossOver_status_t *);		
+    int32   (*fPhydrv_crossOverStatus_get)(uint32, rtk_port_t, rtk_port_crossOver_status_t *);
     int32   (*fPhydrv_fiber_media_get)(uint32, rtk_port_t, rtk_port_fiber_media_t *);
     int32   (*fPhydrv_fiber_media_set)(uint32, rtk_port_t, rtk_port_fiber_media_t);
     int32   (*fPhydrv_linkDownPowerSavingEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
@@ -437,7 +525,7 @@ typedef struct rt_phydrv_s
     int32   (*fPhydrv_eeepEnable_set)(uint32, rtk_port_t, rtk_enable_t);
     int32   (*fPhydrv_patch_set)(uint32, rtk_port_t);
     int32   (*fPhydrv_downSpeedEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
-    int32   (*fPhydrv_downSpeedEnable_set)(uint32, rtk_port_t, rtk_enable_t);	
+    int32   (*fPhydrv_downSpeedEnable_set)(uint32, rtk_port_t, rtk_enable_t);
     int32   (*fPhydrv_fiberDownSpeedEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
     int32   (*fPhydrv_fiberDownSpeedEnable_set)(uint32, rtk_port_t, rtk_enable_t);
     int32   (*fPhydrv_fiberNwayForceLinkEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
@@ -450,20 +538,80 @@ typedef struct rt_phydrv_s
     int32   (*fPhydrv_ptpRefTimeAdjust_set)(uint32, rtk_port_t, uint32, rtk_time_timeStamp_t);
     int32   (*fPhydrv_ptpRefTimeEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
     int32   (*fPhydrv_ptpRefTimeEnable_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_ptpRefTimeFreq_get)(uint32, rtk_port_t, uint32 *);
+    int32   (*fPhydrv_ptpRefTimeFreq_set)(uint32, rtk_port_t, uint32);
     int32   (*fPhydrv_ptpEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
     int32   (*fPhydrv_ptpEnable_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_ptpInterruptStatus_get)(uint32, rtk_port_t, uint32 *, uint32 *);
+    int32   (*fPhydrv_ptpInterruptEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
+    int32   (*fPhydrv_ptpInterruptEnable_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_ptpIgrTpid_get)(uint32, rtk_port_t, rtk_vlanType_t, uint32, uint32 *);
+    int32   (*fPhydrv_ptpIgrTpid_set)(uint32, rtk_port_t, rtk_vlanType_t, uint32, uint32);
     int32   (*fPhydrv_ptpRxTimestamp_get)(uint32, rtk_port_t, rtk_time_ptpIdentifier_t, rtk_time_timeStamp_t *);
     int32   (*fPhydrv_ptpTxTimestamp_get)(uint32, rtk_port_t, rtk_time_ptpIdentifier_t, rtk_time_timeStamp_t *);
-    int32   (*fPhydrv_slaveMaster_get)(uint32, rtk_port_t, rtk_port_masterSlave_t *, rtk_port_masterSlave_t *);
-    int32   (*fPhydrv_slaveMaster_set)(uint32, rtk_port_t, rtk_port_masterSlave_t);
-    int32   (*fPhydrv_fiberInternalLoopBackEnable_set)(uint32, rtk_port_t, rtk_enable_t);	
+    int32   (*fPhydrv_ptpSwitchMacRange_get)(uint32, rtk_port_t, uint32 *);
+    int32   (*fPhydrv_ptpSwitchMacRange_set)(uint32, rtk_port_t, uint32);
+    int32   (*fPhydrv_ptpOper_get)(uint32 , rtk_port_t , rtk_time_operCfg_t *);
+    int32   (*fPhydrv_ptpOper_set)(uint32 , rtk_port_t , rtk_time_operCfg_t *);
+    int32   (*fPhydrv_ptpLatchTime_get)(uint32 , rtk_port_t , rtk_time_timeStamp_t *);
+    int32   (*fPhydrv_reg_get)(uint32, rtk_port_t, uint32, uint32, uint32 *);
+    int32   (*fPhydrv_reg_set)(uint32, rtk_port_t, uint32, uint32, uint32);
+    int32   (*fPhydrv_reg_park_get)(uint32, rtk_port_t, uint32, uint32, uint32, uint32 *);
+    int32   (*fPhydrv_reg_park_set)(uint32, rtk_port_t, uint32, uint32, uint32, uint32);
+    int32   (*fPhydrv_reg_mmd_get)(uint32, rtk_port_t, uint32, uint32, uint32 *);
+    int32   (*fPhydrv_reg_mmd_set)(uint32, rtk_port_t, uint32, uint32, uint32);
+    int32   (*fPhydrv_reg_mmd_portmask_set)(uint32, rtk_portmask_t, uint32, uint32, uint32);
+    int32   (*fPhydrv_reg_extParkPage_get)(uint32, rtk_port_t, uint32, uint32, uint32, uint32, uint32 *);
+    int32   (*fPhydrv_reg_extParkPage_set)(uint32, rtk_port_t, uint32, uint32, uint32, uint32, uint32);
+    int32   (*fPhydrv_reg_extParkPage_portmask_set)(uint32, rtk_portmask_t, uint32, uint32, uint32, uint32, uint32);
+    int32   (*fPhydrv_masterSlave_get)(uint32, rtk_port_t, rtk_port_masterSlave_t *, rtk_port_masterSlave_t *);
+    int32   (*fPhydrv_masterSlave_set)(uint32, rtk_port_t, rtk_port_masterSlave_t);
+    int32   (*fPhydrv_loopback_get)(uint32, rtk_port_t, rtk_enable_t *);
+    int32   (*fPhydrv_loopback_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_fiberTxDis_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_fiberTxDisPin_set)(uint32, rtk_port_t, uint32);
+    int32   (*fPhydrv_fiberRx_check)(uint32, rtk_port_t, uint32 *);
+    int32   (*fPhydrv_fiberRx_reset)(uint32, rtk_port_t);
+    int32   (*fPhydrv_serdesFiberRx_check)(uint32, rtk_port_t, uint32 *);
+    int32   (*fPhydrv_serdesFiberRx_reset)(uint32, rtk_port_t);
+    int32   (*fPhydrv_fiberLinkUp_handler1)(uint32, rtk_port_t);
+    int32   (*fPhydrv_fiberRxEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
+    int32   (*fPhydrv_fiberRxEnable_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_10gMedia_get)(uint32, rtk_port_t, rtk_port_10gMedia_t *);
+    int32   (*fPhydrv_10gMedia_set)(uint32, rtk_port_t, rtk_port_10gMedia_t);
+    int32   (*fPhydrv_ieeeTestMode_set)(uint32, rtk_port_t, rtk_port_phyTestMode_t *);
+    int32   (*fPhydrv_polar_get)(uint32, rtk_port_t, rtk_port_phyPolarCtrl_t *);
+    int32   (*fPhydrv_polar_set)(uint32, rtk_port_t, rtk_port_phyPolarCtrl_t *);
+    int32   (*fPhydrv_portEyeMonitor_start)(uint32, rtk_port_t, uint32, uint32);
+    int32   (*fPhydrv_chipRevId_get)(uint32, rtk_port_t, uint16 *);
+    int32   (*fPhydrv_portimageFlash_load)(uint32, rtk_port_t, uint32, uint8 *);
+    int32   (*fPhydrv_sds_get)(uint32 , rtk_port_t , rtk_sdsCfg_t *);
+    int32   (*fPhydrv_sds_set)(uint32 , rtk_port_t , rtk_sdsCfg_t *);
+    int32   (*fPhydrv_sdsRxCaliStatus_get)(uint32 , rtk_port_t , uint32 , rtk_port_phySdsRxCaliStatus_t *);
+    int32   (*fPhydrv_fiberUnidirEnable_set)(uint32, rtk_port_t, rtk_enable_t);
+    int32   (*fPhydrv_reset_set)(uint32, rtk_port_t);
+    int32   (*fPhydrv_linkStatus_get)(uint32, rtk_port_t, rtk_port_linkStatus_t *);
+    int32   (*fPhydrv_peerAutoNegoAbility_get)(uint32, rtk_port_t, rtk_port_phy_ability_t *);
+    int32   (*fPhydrv_macIntfSerdesMode_get)(uint32, rtk_port_t, rt_serdesMode_t *);
+    int32   (*fPhydrv_ledMode_set)(uint32, rtk_port_t, rtk_phy_ledMode_t *);
+    int32   (*fPhydrv_ledCtrl_get)(uint32, rtk_port_t, rtk_phy_ledCtrl_t *);
+    int32   (*fPhydrv_ledCtrl_set)(uint32, rtk_port_t, rtk_phy_ledCtrl_t *);
+    int32   (*fPhydrv_macIntfSerdesLinkStatus_get)(uint32, rtk_port_t, rtk_phy_macIntfSdsLinkStatus_t *);
+    int32   (*fPhydrv_sdsEyeParam_get)(uint32, rtk_port_t, uint32, rtk_sds_eyeParam_t *);
+    int32   (*fPhydrv_sdsEyeParam_set)(uint32, rtk_port_t, uint32, rtk_sds_eyeParam_t *);
+    int32   (*fPhydrv_2pt5gLiteEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
+    int32   (*fPhydrv_2pt5gLiteEnable_set)(uint32, rtk_port_t, rtk_enable_t );
+    int32   (*fPhydrv_mdiLoopbackEnable_get)(uint32, rtk_port_t, rtk_enable_t *);
+    int32   (*fPhydrv_mdiLoopbackEnable_set)(uint32, rtk_port_t, rtk_enable_t);
 } rt_phydrv_t;
 
 typedef int32 (*phy_ident_f)(uint32 unit, rtk_port_t port, uint32 model_id, uint32 rev_id);
+typedef void  (*fPhydrv_mapperInit_f)(rt_phydrv_t* pPhydrv);
 
 typedef struct rt_phyInfo_s
 {
-    uint32  phy_num;    /* PHY number in the chip, like 8218 is 8, 8214 is 4 */
+    uint32  phy_num;    /* PHY number in the chip, like 8218 is 8, 8214C is 4 */
+    uint32  eth_type;
     uint32  isComboPhy[MAX_PHY_NUM_OF_CHIP];
 } rt_phyInfo_t;
 
@@ -473,8 +621,10 @@ typedef struct rt_phyctrl_s
     phy_ident_f chk_func;
     uint32      phy_model_id;
     uint32      phy_rev_id;
+    phy_type_t  phyType;
     rt_phydrv_t *pPhydrv;
-    uint32      phy_aflags;
+    fPhydrv_mapperInit_f mapperInit_func;
+    uint32      drv_rev_id;
     rt_phyInfo_t *pPhyInfo;
 } rt_phyctrl_t;
 

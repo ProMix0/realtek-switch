@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2009 Realtek Semiconductor Corp. 
+# Copyright (C) 2009 Realtek Semiconductor Corp.
 #
 # Makefile for SDK Linux Driver Switch Directory
 #
@@ -10,21 +10,18 @@ endif
 
 EXTRA_CFLAGS += -Wall -Werror -Wuninitialized -Wstrict-prototypes
 
-obj-$(CONFIG_SDK_DRIVER_RTCORE) += rtcore/
-obj-$(CONFIG_SDK_DRIVER_RTNIC)	+= rtnic/
+
+obj-$(CONFIG_SDK_DRIVER_RTNIC)	    += rtnic/
+obj-$(CONFIG_SDK_DRIVER_RTCORE_IN_LINUX_KERNEL)     += rtcore/
 
 ifeq ($(CONFIG_SDK_KERNEL_LINUX_KERNEL_MODE),y)
-obj-$(CONFIG_SDK_DRIVER_RTK)    += rtk/
-ifneq ($(CONFIG_SDK_DRIVER_TEST),)
-obj-$(CONFIG_SDK_DRIVER_TEST)   += unittest/
-endif
-ifeq ($(CONFIG_SDK_MODEL_MODE),y)
-obj-$(CONFIG_SDK_DRIVER_RTK)    += ../../../../../../model/
-endif
-endif
+  obj-$(CONFIG_SDK_DRIVER_RTK)      += rtk/
 
-obj-$(CONFIG_SYS_PLAT_LXSKI) += ski/
-obj-$(CONFIG_SYS_PLAT_LXKSI) += ksi/
+  ifneq ($(CONFIG_SDK_DRIVER_TEST),)
+  obj-$(CONFIG_SDK_DRIVER_TEST)     += unittest/
+  endif
 
-obj-$(CONFIG_SYS_PLAT_LXBOARD) += board/
-
+  ifeq ($(CONFIG_SDK_MODEL_MODE),y)
+  obj-$(CONFIG_SDK_DRIVER_RTK)      += ../../../../../../model/
+  endif
+endif

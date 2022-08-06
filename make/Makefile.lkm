@@ -1,0 +1,47 @@
+#
+# For Building Linux Kernel Module
+#
+
+SET_LINUX_KERNEL_PATH   := $(shell cat $(ROOT_PATH)/$(KERNEL_DIR)/$(OS_TYPE)/.config|grep CONFIG_LINUXDIR|cut -d= -f 2)
+LKM_INSTALL_PATH        := $(ROOT_PATH)/kernel/uClinux/romfs/lib/modules
+KERNEL_PATH             := $(ROOT_PATH)/$(KERNEL_DIR)/$(OS_TYPE)/$(SET_LINUX_KERNEL_PATH)
+BUILD_DIR               := build
+MODULE_OBJ_in_BUILD     := $(addprefix $(BUILD_DIR)/,$(notdir $(MODULE_OBJ)))
+CFLAGS                  += -D__KERNEL__ $(EXTRA_CFLAGS)
+LDFLAGS                 += $(EXTRA_LDFLAGS)
+
+
+ifneq ($(KERNELRELEASE),)
+    obj-m               := $(MODULE_NAME).o
+    $(MODULE_NAME)-objs := $(MODULE_OBJ_in_BUILD)
+else
+    PWD := $(shell pwd)
+default: link_file_local
+	$(MAKE) -C $(KERNEL_PATH) M=$(PWD) "CC=$(CC)" "LD=$(LD)" "AR=$(AR)" "CFLAGS=$(CFLAGS)" "LDFLAGS=$(LDFLAGS)" modules
+endif
+
+
+.PHONY: install
+install:
+ifeq ($(MODULE_NAME).ko, $(wildcard $(MODULE_NAME).ko))
+	$(if $(wildcard $(LKM_INSTALL_PATH)),,mkdir -p $(LKM_INSTALL_PATH))
+	$(STRIP) --strip-debug -R .note -R .comment $(MODULE_NAME).ko
+	@cp $(MODULE_NAME).ko $(LKM_INSTALL_PATH)
+	@echo "$(MODULE_NAME).ko installed"
+endif
+
+
+clean:
+	$(MAKE) -C $(KERNEL_PATH) M=$(PWD) "CC=$(CC)" "LD=$(LD)" "AR=$(AR)" "CFLAGS=$(CFLAGS)" "LDFLAGS=$(LDFLAGS)" clean
+	@find \( -name '*.[oas]' -o -name 'Module.symvers' -o -name 'modules.order' \) -type f -print | xargs rm -rf
+	rm -rf $(BUILD_DIR)
+
+
+link_file_local: create_build
+	$(foreach i,$(MODULE_SRC),$(if $(wildcard $(BUILD_DIR)/$(notdir $i)),,$(shell ln -s $i $(BUILD_DIR)/.)))
+
+
+create_build:
+	$(if $(wildcard $(BUILD_DIR)),,mkdir $(BUILD_DIR))
+
+

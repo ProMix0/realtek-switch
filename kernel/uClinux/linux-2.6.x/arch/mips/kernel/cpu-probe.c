@@ -163,6 +163,12 @@ static inline void check_wait(void)
 		cpu_wait = r4k_wait;
 		printk(" available.\n");
 		break;
+	case CPU_1004K:
+	case CPU_INTERAPTIV:
+		cpu_wait = r4k_wait;
+ 	  	if (read_c0_config7() & MIPS_CONF7_WII)
+ 			cpu_wait = r4k_wait_irqoff;
+ 		break;
 	case CPU_TX49XX:
 		cpu_wait = r4k_wait_irqoff;
 		printk(" available.\n");
@@ -653,6 +659,12 @@ static inline void cpu_probe_mips(struct cpuinfo_mips *c)
 		break;
 	case PRID_IMP_74K:
 		c->cputype = CPU_74K;
+		break;
+	case PRID_IMP_1004K:
+		c->cputype = CPU_1004K;
+		break;
+	case PRID_IMP_INTERAPTIV_MP:
+		c->cputype = CPU_INTERAPTIV;
 		break;
 	}
 }

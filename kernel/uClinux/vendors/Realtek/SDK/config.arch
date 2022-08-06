@@ -33,9 +33,9 @@ endif
 SDK_CONFIG_DIR = ./$(CONFIG_LINUXDIR)/../../../sdk/config
 ifeq (.config, $(wildcard .config))
 include .config
-ifeq ($(SDK_CONFIG_DIR)/.config, $(wildcard $(SDK_CONFIG_DIR)/.config))
-include ./$(CONFIG_LINUXDIR)/../../../sdk/config/.config
-endif
+#ifeq ($(SDK_CONFIG_DIR)/.config, $(wildcard $(SDK_CONFIG_DIR)/.config))
+#include ./$(CONFIG_LINUXDIR)/../../../sdk/config/.config
+#endif
 ifeq ($(CONFIG_LINUXDIR)/.config,$(wildcard $(CONFIG_LINUXDIR)/.config))
 include $(CONFIG_LINUXDIR)/.config
 endif
@@ -50,13 +50,20 @@ endif
 
 MACHINE       = mips
 ARCH          = mips
-ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.28)
-CROSS_COMPILE = mips-linux-uclibc-
-CROSS_KERNEL_COMPILE = mips-linux-uclibc-
-endif
-ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.30)
-CROSS_COMPILE = msdk-linux-
-CROSS_KERNEL_COMPILE = msdk-linux-
+ifeq ($(CONFIG_COMPILER_DEBUG_PC), y)
+    ifeq ($(CONFIG_COMPILER_DEBUG_PC), y)
+      CROSS_COMPILE =
+      CROSS_KERNEL_COMPILE =
+    endif
+else
+    ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.33)
+      CROSS_COMPILE = msdk-4.4.7-linux-
+      CROSS_KERNEL_COMPILE = msdk-4.4.7-linux-
+    endif
+    ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.33-485-200)
+      CROSS_COMPILE = rtk-ms-2.0.0-linux-
+      CROSS_KERNEL_COMPILE = rtk-ms-2.0.0-linux-
+    endif
 endif
 CROSS         = $(CROSS_COMPILE)
 
@@ -102,15 +109,12 @@ ifdef UCLINUX_BUILD_LIB
 	# don't want all the CFLAGS for uClibc/Config
 	ARCH_CFLAGS := $(CFLAGS)
 	ARCH_CFLAGS += -I$(ROOTDIR)
-ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.28)
-	CFLAGS  += -nostdinc
-endif
 	CFLAGS  += -I$(ROOTDIR)/lib/$(CONFIG_LIBCDIR)/include -I$(ROOTDIR)
 	CFLAGS  += -mips1 -msoft-float -fPIC -Dlinux -D__linux__ -Dunix
 
 	# the following is needed for uClinux-2.4
 	CFLAGS  += -I$(ROOTDIR)/$(LINUXDIR)/include
-	
+
 	CFLAGS  += -idirafter $(GCC_DIR)/include
 
 	LDLIBS   = -nodefaultlibs
@@ -201,14 +205,17 @@ ifdef UCLINUX_BUILD_USER
 	LDFLAGS :=
   else
 	CFLAGS  := -Os
-	LDFLAGS := 
+	LDFLAGS :=
   endif
 	CFLAGS  += $(VENDOR_CFLAGS)
-	CFLAGS  +=  -mips1 -msoft-float  -fPIC -Dlinux -D__linux__ -Dunix -DEMBED -I$(ROOTDIR)/include 
-ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.28)
-	CFLAGS  += -nostdinc $(INCLIBC) $(INCCRYPT)
+	CFLAGS  +=  -mips1 -msoft-float  -fPIC -Dlinux -D__linux__ -Dunix -DEMBED -I$(ROOTDIR)/include
+ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.33-485-318)
+	CFLAGS  += $(INCLIBC) $(INCCRYPT)
+ifeq ($(CONFIG_SDK_RTL8390), y)
+	CFLAGS  += -mmt
 endif
-ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.30)
+endif
+ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.33)
 	CFLAGS  += $(INCLIBC) $(INCCRYPT)
 ifeq ($(CONFIG_SDK_RTL8390), y)
 	CFLAGS  += -mmt
@@ -240,20 +247,9 @@ endif
 			$(LIBGCC_DIR)/libgcc.a
 	SH_CRTN = $(LIBGCC_DIR)/crtendS.o $(ROOTDIR)/lib/$(LIBCDIR)/lib/crtn.o
   endif
-  ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.28)
-
-  	# This means we are using uClibc
-	CRTI    = -nostartfiles $(ROOTDIR)/lib/$(LIBCDIR)/lib/crt0.o
-        # Use static linking
-	CRTN    = $(LIBGCC_DIR)/libgcc.a
-  endif
 
 	SH_LDFLAGS := $(LDFLAGS) $(SH_CRTI) $(LDPATH)
 	SH_LDLIBS  := -nodefaultlibs $(LIBC) $(SH_CRTN)
-ifeq ($(CONFIG_LIBCDIR), uClibc-0.9.28)
-	LDFLAGS    += $(CRTI) $(LDPATH)	
-	LDLIBS     = -nodefaultlibs $(LIBC) $(CRTN)
-endif
 	CXXLIBS    = -L$(GXX_DIR) $(LIBSTDCPP) $(LIBIBERTY) $(LIBC)
 	FLTFLAGS   :=
 	export FLTFLAGS

@@ -79,11 +79,7 @@ done
 echo "if [ \"\$CONFIG_DEFAULTS_REALTEK\" = \"y\" ]; then"
 echo "	if [ \"\$CONFIG_DEFAULTS_REALTEK_SDK\" != \"y\" -a \"\$CONFIG_DEFAULTS_REALTEK_8390_SDK_DEMO\" != \"y\" -a \"\$CONFIG_DEFAULTS_REALTEK_8390_SDK_FPGA\" != \"y\" ]; then"
 echo "		define_bool CONFIG_LOADER_TURNKEY y"
-echo "		if [ \"\$CONFIG_DEFAULTS_REALTEK_RTL8328\" = \"y\" ]; then"
-echo "			define_bool CONFIG_LOADER_TURNKEY_UBOOT y"
-echo "		else"
-echo "			define_bool CONFIG_LOADER_TURNKEY_UBOOT2011_12 y"
-echo "		fi"
+echo "		define_bool CONFIG_LOADER_TURNKEY_UBOOT2011_12 y"
 echo "	fi"
 echo "else"
 echo "		define_bool CONFIG_LOADER_TURNKEY y"
@@ -98,9 +94,13 @@ echo "fi"
 echo "endmenu"
 
 #############################################################################
-
+echo ""
 echo "mainmenu_option next_comment"
 echo "comment 'Kernel/Library/Defaults Selection'"
+echo ""
+
+echo "choice 'Compiler' \"default CONFIG_COMPILER_DEFAULT debug_pc CONFIG_COMPILER_DEBUG_PC\" default"
+
 
 #
 # Which kernel do they want,  if only one then just set it,  I don't
@@ -118,7 +118,7 @@ if [ ${NKERNELS} -gt 1 ]; then
 		echo "${DEF} ${CFG} \\"
 	done
 # Select default Kernel linux-2.6.x
-	DEF="`echo ${KERNELS} | awk '{print $1}'`"	
+	DEF="`echo ${KERNELS} | awk '{print $1}'`"
 	echo "\" $DEF"
 elif [ ${NKERNELS} -eq 1 ]; then
 	VER=${KERNELS##linux-}
@@ -129,44 +129,37 @@ else
 	echo "ERROR: you have no kernels available in this directory." >&2
 	exit 1
 fi
+echo ""
 
 #############################################################################
 #
-# Which libc do they want,  if only one then just set it,  I don't
-# expect an explosion of libc's just yet ;-)
+# Which libc do they want
 #
+echo "if [ \"\$CONFIG_DEFAULTS_KERNEL_2_6\" = \"y\" ]; then"
+echo "	choice 'Libc Version' \""
+echo "		uClibc-0.9.33 CONFIG_DEFAULTS_LIBC_UCLIBC_0_9_33"
+echo "\" uClibc-0.9.33"
+echo "fi"
+echo "if [ \"\$CONFIG_DEFAULTS_KERNEL_2_6_32\" = \"y\" ]; then"
+echo "	choice 'Libc Version' \""
+echo "		uClibc-0.9.30 CONFIG_DEFAULTS_LIBC_UCLIBC_0_9_30"
+echo "\" uClibc-0.9.30"
+echo "fi"
+echo "if [ \"\$CONFIG_DEFAULTS_KERNEL_3_18_24\" = \"y\" ]; then"
+echo "	choice 'Libc Version' \""
+echo "		uClibc-0.9.33-485-200 CONFIG_DEFAULTS_LIBC_UCLIBC_0_9_33_485_200"
+echo "\" uClibc-0.9.33-485-200"
+echo "fi"
+echo ""
 
-LIBCS="None `ls -d lib/libc uClibc uClibc-* glibc glibc-* 2>/dev/null`"
-NLIBCS="`echo ${LIBCS} | wc -w`"
-if [ ${NLIBCS} -gt 1 ]; then
-	echo -n "choice 'Libc Version' \""
-	for i in ${LIBCS}; do
-		[ "$i" = "lib/libc" ] && i=uC-libc
-		CFG="CONFIG_DEFAULTS_LIBC_`fix_name ${i}`"
-		DEF="${i}"
-		echo "${DEF} ${CFG} \\"
-	done
-# Select default LIBC 0.9.28
-	DEF="`echo ${LIBCS} | awk '{print $3}'`"
-	echo "\" $DEF"
-elif [ ${NLIBCS} -eq 1 ]; then
-	[ "$LIBCS" = "lib/libc" ] && LIBCS=uC-libc
-	CFG="CONFIG_DEFAULTS_LIBC_`fix_name ${LIBCS}`"
-	echo "comment 'Libc is ${LIBCS}'"
-	echo "define_bool ${CFG} y"
-else
-	echo "ERROR: you have no libc available in this directory." >&2
-	exit 1
-fi
-
-echo "if [ \"\$CONFIG_DEFAULTS_REALTEK\" = \"y\" ]; then"
-echo "if [ \"\$CONFIG_DEFAULTS_REALTEK_SDK\" = \"y\" -o \"\$CONFIG_DEFAULTS_REALTEK_8390_SDK_DEMO\" = \"y\" -o \"\$CONFIG_DEFAULTS_REALTEK_8390_SDK_FPGA\" = \"y\" ]; then"
-echo "choice 'Boot Loader' \"U-Boot CONFIG_LOADER_UBOOT \\"
-echo "U-Boot-2011.12 CONFIG_LOADER_UBOOT2011_12 \\" 
+#############################################################################
+#
+# Bootloader selection
+#
+echo "choice 'Boot Loader' \""
+echo "	U-Boot-2011.12 CONFIG_LOADER_UBOOT2011_12"
 echo "\" U-Boot-2011.12"
-echo "fi"
-echo "fi"
-# echo "endmenu"
+
 
 #############################################################################
 #
@@ -177,17 +170,10 @@ echo "fi"
 # echo "comment 'Configuration Overrides'"
 
 cat <<!EOF
-bool 'Default all settings (lose changes)'	CONFIG_DEFAULTS_OVERRIDE
+bool 'Customize Loader Settings'		CONFIG_DEFAULTS_LOADER
 bool 'Customize Kernel Settings'		CONFIG_DEFAULTS_KERNEL
-bool 'Customize Loader-UBoot Settings'		CONFIG_DEFAULTS_LOADER
 bool 'Customize SDK Settings'			CONFIG_DEFAULTS_SDK
 bool 'Customize TURNKEY Settings'		CONFIG_DEFAULTS_TURNKEY
-!EOF
-[ -d modules ] &&
-	echo "bool 'Customize Module Settings'			CONFIG_DEFAULTS_MODULES"
-cat <<!EOF
-bool 'Customize Vendor/User Settings'		CONFIG_DEFAULTS_VENDOR
-bool 'Update Default Vendor Settings'		CONFIG_DEFAULTS_VENDOR_UPDATE
 endmenu
 !EOF
 

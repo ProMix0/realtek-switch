@@ -135,8 +135,17 @@ ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.28)
 	$(MAKE) -j1 -C ../include
 	$(MAKE) make_links                        || exit $$?
 endif
-ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.30)
-	@echo "uClibc-0.9.30 is used"
+ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.33)
+	@echo "uClibc-0.9.33 is used"
+	$(MAKE) -j1 -C ../include
+	$(MAKE) make_links                        || exit $$?
+	[ -z "zlib" ] ||\
+		$(MAKE) -j$(HOST_NCPU) $(sort zlib) || exit $$?
+	$(MAKE) -j1 -C ../include
+	$(MAKE) make_links                        || exit $$?
+endif
+ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.33-485-200)
+	@echo "uClibc-0.9.33-485-200 is used"
 	$(MAKE) -j1 -C ../include
 	$(MAKE) make_links                        || exit $$?
 	[ -z "zlib" ] ||\
@@ -171,7 +180,16 @@ ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.28)
 		[ ! -d $$i ] || make -C $$i romfs || exit $$? ; \
 	done
 endif
-ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.30)
+ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.33)
+	@echo "target ROOTFS folder = $(ROMFSDIR)"
+	cp -rf $(ROOTDIR)/lib/uClibc/lib $(ROMFSDIR)
+	rm $(ROMFSDIR)/lib/*.a	
+	rm $(ROMFSDIR)/lib/libstdc++.*	
+	rm -rf $(ROMFSDIR)/lib/gcc	
+	rm -rf $(ROMFSDIR)/lib/el	
+	rm -rf $(ROMFSDIR)/lib/ldscripts	
+endif
+ifeq ($(CONFIG_LIBCDIR),uClibc-0.9.33-485-200)
 	@echo "target ROOTFS folder = $(ROMFSDIR)"
 	cp -rf $(ROOTDIR)/lib/uClibc/lib $(ROMFSDIR)
 	rm $(ROMFSDIR)/lib/*.a	

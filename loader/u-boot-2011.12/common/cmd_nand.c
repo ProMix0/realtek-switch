@@ -58,7 +58,7 @@ static int nand_dump(nand_info_t *nand, ulong off, int only_oob, int repeat)
 		return 1;
 	}
 	off &= ~(nand->writesize - 1);
-	
+
 		printk("dump off is %ld\n",off);
 	loff_t addr = (loff_t) off;
 	struct mtd_oob_ops ops;
@@ -473,14 +473,14 @@ int do_nand(cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 	if (strcmp(cmd, "bad") == 0) {
 		printf("\nDevice %d bad blocks:\n", dev);
 		printf("nand->size is   %08llx , erase size is  %d\n",nand->size,nand->erasesize);
-#if 0		
+#if 0
 		for (off = 0; off < nand->size; off += nand->erasesize){
 				printf("  %08llx\n", (unsigned long long)off);
 			if (nand_block_isbad(nand, off))
 				printf("  %08llx\n", (unsigned long long)off);
 		}
 #endif
-		extern void rtk_scan_bbt();
+//		extern void rtk_scan_bbt(); /*Mask by MSP*/
 		rtk_scan_bbt();
 		for (off = 0; off <nand->size; off += nand->erasesize){
 //				printf("  %08llx\n", (unsigned long long)off);
@@ -488,9 +488,9 @@ int do_nand(cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 				printf("  %08llx\n", (unsigned long long)off);
 		}
 		//after pio read, must reset flash (test chip, RS code)
-		rtk_flash_reset();
+//		rtk_flash_reset(); /*Mask by MSP*/
 
-		
+
 		return 0;
 	}
 
@@ -583,7 +583,7 @@ int do_nand(cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 			goto usage;
 
 		off = (int)simple_strtoul(argv[2], NULL, 16);
-	
+
 		ret = nand_dump(nand, off, !strcmp(&cmd[4], ".oob"), repeat);
 
 		return ret == 0 ? 1 : 0;
@@ -658,7 +658,7 @@ int do_nand(cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 			};
 
 			if (read){
-				printk("read nand raw data addr %x,size %d \n",off,rwsize);
+//				printf("read nand raw data addr %x,size %d \n",off,rwsize); /*Mask by MSP*/
 				ret = nand->read_oob(nand, off, &ops);
 
 			}else
@@ -674,7 +674,7 @@ int do_nand(cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 			}
 //			dump_mem(addr,rwsize);
 
-		
+
 		} else {
 			printf("Unknown nand command suffix '%s'.\n", s);
 			return 1;
@@ -717,10 +717,10 @@ int do_nand(cmd_tbl_t * cmdtp, int flag, int argc, char * const argv[])
 		return 1;
 	}
 	if (strcmp(cmd,"reset")==0){
-		extern void rtk_flash_reset();
-		rtk_flash_reset();
+//		extern void rtk_flash_reset(); /*Mask by MSP*/
+//		rtk_flash_reset(); /*Mask by MSP*/
 		return 0;
-		
+
 		}
 
 #ifdef CONFIG_CMD_NAND_LOCK_UNLOCK
@@ -815,7 +815,7 @@ U_BOOT_CMD(
 	"nand env.oob get - get environment offset "
 
 #endif
-	
+
 
 );
 
@@ -876,15 +876,15 @@ printk("nand_load_image\n");
 
 	//Page size alignment
 
-	printk("cnt=  0x%lx\n",cnt);
+//	printf("cnt=  0x%lx\n",cnt); /*Mask by MSP*/
 	temp_cnt=cnt;
 
 	if( cnt%nand->writesize ){
 		temp_cnt +=(nand->writesize-(cnt%nand->writesize));
 	}
 
-	
-	printk("temp_cnt=  0x%lx\n",temp_cnt);
+
+//	printf("temp_cnt=  0x%lx\n",temp_cnt); /*Mask by MSP*/
 
 //	r = nand_read_skip_bad(nand, offset, &cnt, (u_char *) addr);
 	r = nand_read_skip_bad(nand, offset, &temp_cnt, (u_char *) addr);
@@ -1004,7 +1004,7 @@ U_BOOT_CMD(nboot, 4, 1, do_nandboot,
 int dump_mem(unsigned int addr, int len)
 {
 unsigned char	*raw,ch;
-int			row,col,rowsz; 
+int			row,col,rowsz;
 
 	raw = (unsigned char *)addr;
 	if (len == 0) {
@@ -1031,10 +1031,10 @@ int			row,col,rowsz;
 #endif
 
 	for (row=0;row<rowsz;row++)
-	{ 	
+	{
 	 	// Address
  		printf("0x%08X: ",(addr + row * 16));
- 		
+
 	 	// Show HEX
  		for (col=0;col<8;col++) {
  			printf("%02X ",raw[col]);
@@ -1061,8 +1061,8 @@ int			row,col,rowsz;
  		raw += 16;
 
  		printf("\n\r");
-	
+
 	}	// end of for
-	return 1;	
+	return 1;
 }
 

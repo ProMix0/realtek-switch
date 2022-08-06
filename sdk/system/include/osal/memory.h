@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 12200 $
- * $Date: 2010-08-23 11:08:39 +0800 (Mon, 23 Aug 2010) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : Definition those APIs interface for separating OS depend system call.
  *           Let the RTK SDK call the layer and become OS independent SDK package.
@@ -25,10 +25,14 @@
 /*
  * Include Files
  */
-#include <common/rt_autoconf.h> 
+#ifdef __BOOTLOADER__
+
+#else
+#include <common/rt_autoconf.h>
+#endif
 #include <common/type.h>
 
-#if defined(CONFIG_SDK_KERNEL_LINUX_KERNEL_MODE) && !defined(__KERNEL__) 
+#if defined(CONFIG_SDK_KERNEL_LINUX_KERNEL_MODE) && !defined(__KERNEL__)
   #include <stdlib.h>
   #define osal_alloc malloc
   #define osal_free free
@@ -63,7 +67,7 @@
  *      NULL   - failed
  *      others - pointer of the allocated memory area.
  * Note:
- *      Linux Kernel Mode - 
+ *      Linux Kernel Mode -
  *               Implemented by using kmalloc with GFP_ATOMIC flag.
  *               The maximum size of memory allocated by kmalloc is 128Kbytes.
  *               kmalloc won't sleep with GFP_ATOMIC flag.
@@ -92,7 +96,7 @@ osal_free(void *pAddr);
  * Description:
  *      Map files or devices into memory
  * Input:
- *      addr   - physical offset address 
+ *      addr   - physical offset address
  *      length - maps length bytes starting at offset address
  * Output:
  *      None
@@ -109,7 +113,7 @@ osal_mmap(char* dev, uint32 addr, uint32 length);
  * Description:
  *      Unmap files or devices in memory
  * Input:
- *      addr   - virtual offset address 
+ *      addr   - virtual offset address
  *      length - mapped length bytes starting at offset address
  * Output:
  *      None
@@ -117,12 +121,46 @@ osal_mmap(char* dev, uint32 addr, uint32 length);
  *      RT_ERR_OK
  *      RT_ERR_FAILED
  * Note:
- *      1. Deletes the mappings for the specified address range, 
+ *      1. Deletes the mappings for the specified address range,
  *         and causes further references to addresses within the range
  *         to generate invalid memory references.
  *      2. The region is also automatically unmapped when the process is terminated.
  */
 extern int32
 osal_munmap(uint32 addr, uint32 length);
+
+
+/* Function Name:
+ *      osal_getAllocatedMem
+ * Description:
+ *      Get the total memory alllocated
+ * Input:
+ *      None
+ * Output:
+ *      None
+ * Return:
+ *      uint32: the size
+ * Note:
+ *      None
+ */
+extern uint32
+osal_getAllocatedMem(void);
+
+/* Function Name:
+ *      osal_getAllocatedMemMax
+ * Description:
+ *      Get maximum value of the total memory ever alllocated
+ * Input:
+ *      None
+ * Output:
+ *      None
+ * Return:
+ *      uint32: the size
+ * Note:
+ *      None
+ */
+extern uint32
+osal_getAllocatedMemMax(void);
+
 
 #endif /* __OSAL_MEMORY_H__ */

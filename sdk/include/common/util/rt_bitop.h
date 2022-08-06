@@ -1,35 +1,35 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 19601 $
- * $Date: 2011-07-13 15:21:57 +0800 (Wed, 13 Jul 2011) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
- * Purpose : BIT operation utility 
- * 
- * Feature : 
- * 
- */ 
+ * Purpose : BIT operation utility
+ *
+ * Feature :
+ *
+ */
 
 #ifndef __COMMON_RT_BITOP_H__
 #define __COMMON_RT_BITOP_H__
 
-/*  
- * Include Files 
+/*
+ * Include Files
  */
-#include <common/rt_type.h>
+#include <common/type.h>
 
-/* 
- * Symbol Definition 
+/*
+ * Symbol Definition
  */
- 
+
 #define MASK_BIT_LEN			32
 
 /* bit masp */
@@ -67,35 +67,58 @@
 #define BITMASK_32B  0xFFFFFFFF
 
 
-/* 
- * Data Declaration 
+/*
+ * Data Declaration
  */
 
 /*
  * Macro Definition
  */
+
+/* structure of bitmap */
+typedef uint32                                  rtk_bitmap_t;
+
+/* bitmap width in bits */
+#define BITMAP_WIDTH                            (sizeof(rtk_bitmap_t) * 8)
+
+/* Input number of indexes to this macro, it returns maximum number of rtk_bitmap_t that required for the array.
+ * E.g.     rtk_bitmap_t        xxx[BITMAP_ARRAY_CNT(XXX_MAX_NUM)];
+ */
+#define BITMAP_ARRAY_CNT(_num_of_indexes)       ((_num_of_indexes + (BITMAP_WIDTH - 1)) / BITMAP_WIDTH)
+
+/* Input number of indexes to this macro, it returns total array size in bytes.
+ * E.g.     rtk_bitmap_t        *pxxx = osal_alloc(BITMAP_ARRAY_SIZE(XXX_MAX_NUM));
+ */
+#define BITMAP_ARRAY_SIZE(_num_of_indexes)      (BITMAP_ARRAY_CNT(_num_of_indexes) * sizeof(rtk_bitmap_t))
+
+/*
+ * Bitmap operations
+ *  array  - rtk_bitmap_t array.
+ *  index  - index number.
+ *  length - bitmap array size.
+ */
 #define BITMAP_IS_SET(array, index)\
-    (array[index/(sizeof(array[0]) << 3)] & (0x1 << (index%(sizeof(array[0]) << 3))))
+    (array[index/BITMAP_WIDTH] & (0x1 << (index%BITMAP_WIDTH)))
 #define BITMAP_IS_CLEAR(array, index)\
-    !(array[index/(sizeof(array[0]) << 3)] & (0x1 << (index%(sizeof(array[0]) << 3))))
+    !(array[index/BITMAP_WIDTH] & (0x1 << (index%BITMAP_WIDTH)))
 #define BITMAP_SET(array, index) do {\
-    array[index/(sizeof(array[0]) << 3)] = \
-    (array[index/(sizeof(array[0]) << 3)] | (0x1 << (index%(sizeof(array[0]) << 3)))); } while(0)
+    array[index/BITMAP_WIDTH] = \
+    (array[index/BITMAP_WIDTH] | (0x1 << (index%BITMAP_WIDTH))); } while(0)
 #define BITMAP_CLEAR(array, index) do {\
-    array[index/(sizeof(array[0]) << 3)] = \
-    (array[index/(sizeof(array[0]) << 3)] & ~(0x1 << (index%(sizeof(array[0]) << 3)))); } while(0)
+    array[index/BITMAP_WIDTH] = \
+    (array[index/BITMAP_WIDTH] & ~(0x1 << (index%BITMAP_WIDTH))); } while(0)
 
 #define BITMAP_ASSIGN(dstArray, srcArray, length) \
 do { \
-    osal_memcpy(dstArray, srcArray, length*4); \
+    osal_memcpy(dstArray, srcArray, length*sizeof(rtk_bitmap_t)); \
 } while(0)
 
 #define BITMAP_RESET(dstArray, length) \
 do { \
-    osal_memset(dstArray, 0, length*4); \
+    osal_memset(dstArray, 0, length*sizeof(rtk_bitmap_t)); \
 } while(0)
 
-#define BITMAP_COMPARE(dstArray, srcArray, length)  osal_memcmp(dstArray, srcArray, length*4)
+#define BITMAP_COMPARE(dstArray, srcArray, length)  osal_memcmp(dstArray, srcArray, length*sizeof(rtk_bitmap_t))
 
 #define BITMAP_AND(dstArray, srcArray, length) \
 do { \
@@ -142,8 +165,8 @@ do { \
     }\
 } while(0)
 
-/* 
- * Function Declaration 
+/*
+ * Function Declaration
  */
 /* Function Name:
  *      bitop_numberOfSetBits
@@ -159,7 +182,7 @@ do { \
  *      None
  */
 extern uint32
-rt_bitop_numberOfSetBits(uint32 value);
+rt_bitop_numberOfSetBits(rtk_bitmap_t value);
 
 /* Function Name:
  *      bitop_numberOfSetBitsInArray
@@ -176,7 +199,7 @@ rt_bitop_numberOfSetBits(uint32 value);
  *      None
  */
 extern uint32
-bitop_numberOfSetBitsInArray(uint32 *pArray, uint32 arraySize);
+bitop_numberOfSetBitsInArray(rtk_bitmap_t *pArray, uint32 arraySize);
 
 /* Function Name:
  *      rt_bitop_findFirstBit
@@ -193,7 +216,7 @@ bitop_numberOfSetBitsInArray(uint32 *pArray, uint32 arraySize);
  *      None
  */
 extern int32
-rt_bitop_findFirstBit(uint32 value);
+rt_bitop_findFirstBit(rtk_bitmap_t value);
 
 /* Function Name:
  *      rt_bitop_findFirstBitInArray
@@ -210,7 +233,24 @@ rt_bitop_findFirstBit(uint32 value);
  *      None
  */
 extern int32
-rt_bitop_findFirstBitInAaray(uint32 *pArray, uint32 arraySize);
+rt_bitop_findFirstBitInAaray(rtk_bitmap_t *pArray, uint32 arraySize);
+
+/* Function Name:
+ *      rt_bitop_findFirstZeroBitInAaray
+ * Description:
+ *      find first zero bit in Array
+ * Input:
+ *      pArray       - the array to be handled
+ * Output:
+ *
+ * Return:
+ *          position of first zero bit
+ *          if not bit is set, will return (-1)
+ * Note:
+ *      None
+ */
+extern int32
+rt_bitop_findFirstZeroBitInAaray(rtk_bitmap_t *pArray, uint32 arraySize);
 
 /* Function Name:
  *      rt_bitop_findLastBitInArray
@@ -227,6 +267,23 @@ rt_bitop_findFirstBitInAaray(uint32 *pArray, uint32 arraySize);
  *      None
  */
 extern int32
-rt_bitop_findLastBitInAaray(uint32 *pArray, uint32 arraySize);
+rt_bitop_findLastBitInAaray(rtk_bitmap_t *pArray, uint32 arraySize);
+
+/* Function Name:
+ *      rt_bitop_findIdxBitInAaray
+ * Description:
+ *      find the idx bits in Array
+ * Input:
+ *      pArray       - the array to be handled
+ * Output:
+ *
+ * Return:
+ *          position of the idx bit
+ *          if not bit is set, will return (-1)
+ * Note:
+ *      None
+ */
+extern int32
+rt_bitop_findIdxBitInAaray(rtk_bitmap_t *pArray, uint32 arraySize, uint32 idx);
 
 #endif /* __COMMON_RT_BITOP_H__ */

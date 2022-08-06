@@ -36,7 +36,6 @@
 #define BDINFO_ENV_SIZE          0x800
 #define SYSINFO_ENV_SIZE         0x1000
 //#define SYSINFO_ENV_SIZE         CFG_SYSENV_SIZE
-#define SYSINFO_VAR_BOARDID      "boardid"
 #define SYSINFO_VAR_DUALACTPART  "bootpartition"
 #define SYSINFO_VAR_DUALFNAME_0  "dualfname0"
 #define SYSINFO_VAR_DUALFNAME_1  "dualfname1"
@@ -48,6 +47,8 @@
 #define LOADER_TAIL "#-TAIL-#" /* LOADER_TAIL */
 #define LOADER_TAIL_CHIP_839X 0x83900000
 #define LOADER_TAIL_CHIP_838X 0x83800000
+#define LOADER_TAIL_CHIP_930X 0x93000000
+#define LOADER_TAIL_CHIP_931X 0x93100000
 
 typedef struct loader_tail_s {
     char     lt_key[8];  /* key string #-TAIL-# */
@@ -56,5 +57,8 @@ typedef struct loader_tail_s {
     uint32_t lt_size;    /* loader image size */
     uint32_t lt_tcrc;    /* loader tail crc */
 } loader_tail_t;
+
+#define PARTITION_SIZE(partition) flash_partition_size_ret(partition)
+#define PARTITION_ADDR(partition) flash_partition_addr_ret(partition)
 
 #endif	/* __SYSINFO_H__ */

@@ -19,6 +19,3 @@ ifeq ($(CONFIG_SDK_KERNEL_LINUX_KERNEL_MODE),y)
 obj-$(CONFIG_SDK_DRIVER_RTDRV)	+= rtdrv/
 endif
 endif
-
-obj-$(CONFIG_SYS_PROTO_L2G) += proto/
-

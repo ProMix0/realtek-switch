@@ -223,6 +223,12 @@ static inline int n_counters(void)
 #ifdef CONFIG_MIPS_MT_SMP
 	if (current_cpu_data.cputype == CPU_34K)
 		return counters >> 1;
+	
+	if (current_cpu_data.cputype == CPU_1004K)
+		return counters >> 1;
+	
+	if (current_cpu_data.cputype == CPU_INTERAPTIV)
+		return counters >> 1;
 #endif
 
 	return counters;
@@ -276,6 +282,14 @@ static int __init mipsxx_init(void)
 		op_model_mipsxx_ops.cpu_type = "mips/34K";
 		break;
 
+	case CPU_1004K:
+		op_model_mipsxx_ops.cpu_type = "mips/1004K";
+		break;
+
+	case CPU_INTERAPTIV:
+		op_model_mipsxx_ops.cpu_type = "mips/INTERAPTIV";
+		break;
+		
 	case CPU_74K:
 		op_model_mipsxx_ops.cpu_type = "mips/74K";
 		break;

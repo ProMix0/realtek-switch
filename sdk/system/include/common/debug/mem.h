@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 7134 $
- * $Date: 2009-11-19 21:04:05 +0800 (Thu, 19 Nov 2009) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : BSP APIs definition.
  *
@@ -20,15 +20,15 @@
 #ifndef __DEBUG_MEM_H__
 #define __DEBUG_MEM_H__
 
-/*  
- * Include Files 
+/*
+ * Include Files
  */
 #include <common/error.h>
 
 /*
  * Symbol Definition
  */
- 
+
 /*
  * Data Declaration
  */
@@ -40,7 +40,7 @@
 /*
  * Function Declaration
  */
- 
+
 /* Function Name:
  *      debug_mem_read
  * Description:
@@ -79,5 +79,23 @@ debug_mem_read(uint32 unit, uint32 addr, uint32 *pVal);
  */
 int32
 debug_mem_write(uint32 unit, uint32 addr, uint32 val);
+
+/* Function Name:
+ *      debug_mem_show
+ * Description:
+ *      Show sdk memory utilization (by kmalloc or malloc)
+ * Input:
+ *      unit - unit id
+ * Output:
+ *      None
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Note:
+ *      1. Support single unit right now and ignore unit
+ *      2. When we support the multiple chip in future, we will check the input unit
+ */
+int32
+debug_mem_show(uint32 unit);
 
 #endif/* __DEBUG_MEM_H__ */

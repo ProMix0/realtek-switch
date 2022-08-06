@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 6898 $
- * $Date: 2009-11-10 13:35:19 +0800 (Tue, 10 Nov 2009) $
+ * $Revision: 91355 $
+ * $Date: 2018-08-13 21:54:45 +0800 (Mon, 13 Aug 2018) $
  *
  * Purpose : PHY identify service APIs in the SDK.
  *
@@ -91,7 +91,6 @@ phy_identify_phyid_get(
     uint32      *pModel_id,
     uint32      *pRev_id);
 
-
 /* Function Name:
  *      phy_identify_int_find
  * Description:
@@ -109,5 +108,94 @@ phy_identify_phyid_get(
  */
 extern rt_phyctrl_t *
 phy_identify_int_find(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_identify_10GeSerdesDrv_find
+ * Description:
+ *      Find 10GE serdes driver
+ * Input:
+ *      unit - unit id
+ *      port - port id
+ * Output:
+ *      None
+ * Return:
+ *      NULL      - Not found
+ *      Otherwise - Pointer of PHY control structure that found
+ * Note:
+ *      None
+ */
+extern rt_phyctrl_t *
+phy_identify_10GeSerdesDrv_find(uint32 unit, rtk_port_t port);
+
+
+/* Function Name:
+ *      phy_identify_serdesDrvCtrl_get
+ * Description:
+ *      Get serdes driver control block
+ * Input:
+ *      unit - unit id
+ *      port - port id
+ * Output:
+ *      None
+ * Return:
+ *      NULL      - Not found
+ *      Otherwise - Pointer of PHY control structure that found
+ * Note:
+ *      None
+ */
+extern rt_phyctrl_t *
+phy_identify_serdesDrvCtrl_get(uint32 unit, rtk_port_t port);
+
+/* Function Name:
+ *      phy_identify_init
+ * Description:
+ *      Initial identify databases
+ * Input:
+ *      None
+ * Output:
+ *      None
+ * Return:
+ *      None
+ * Note:
+ *      None
+ */
+extern void
+phy_identify_init(void);
+
+
+/* Function Name:
+ *      phy_identify_driver_find_by_phyType
+ * Description:
+ *      Find PHY driver from the phy type.
+ * Input:
+ *      phyType - PHY type
+ * Output:
+ *      None
+ * Return:
+ *      NULL      - Not found
+ *      Otherwise - Pointer of PHY driver that found
+ * Note:
+ *      None
+ */
+extern rt_phyctrl_t *
+phy_identify_driver_find_by_phyType(phy_type_t phyType);
+
+/* Function Name:
+ *      phy_identify_driver_find_blindly
+ * Description:
+ *      Find PHY driver from all drivers
+ * Input:
+ *      unit -  unit id
+ *      port -  mac id
+ * Output:
+ *      None
+ * Return:
+ *      NULL      - Not found
+ *      Otherwise - Pointer of PHY control that found
+ * Note:
+ *      None
+ */
+extern rt_phyctrl_t *
+phy_identify_driver_find_blindly(uint32 unit, rtk_port_t port);
 
 #endif /* __HAL_PHY_IDENTIFY_H__ */

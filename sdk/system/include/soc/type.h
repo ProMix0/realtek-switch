@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 8541 $
- * $Date: 2010-03-08 01:43:35 +0800 (Mon, 08 Mar 2010) $
+ * $Revision: 87106 $
+ * $Date: 2018-04-11 22:17:05 +0800 (Wed, 11 Apr 2018) $
  *
  * Purpose : SoC register definition
  *
@@ -33,7 +33,7 @@
 #endif
 
 /* Register access macro (READ_MEM32() and WRITE_MEM32()). */
-#if defined(__MODEL_USER__)
+#if defined(__MODEL_USER__) || defined(__little_endian__)
 /*
  * big_endian() is a macro to make endian consistence between BIG-Endian board and x86 PC.
  * All the ASIC registers stored in memory will be stored at big-endian order.
@@ -49,17 +49,15 @@
 
 #define MEM32_READ(reg)         big_endian(REG32(reg))
 #define MEM32_WRITE(reg,val)    REG32(reg) = big_endian(val)
-#define MEM16_READ(reg)         big_endian16(REG16(reg))
-#define MEM16_WRITE(reg,val)    REG16(reg) = big_endian16(val)
-#define MEM8_READ(reg)          (REG8(reg))
-#define MEM8_WRITE(reg,val)     REG8(reg) = (val)
 
 #define WRITE_MEM32(reg,val)    MEM32_WRITE(reg,val)
-#define WRITE_MEM16(reg,val)    MEM16_WRITE(reg,val)
-#define WRITE_MEM8(reg,val)     MEM8_WRITE(reg,val)
 #define READ_MEM32(reg)         MEM32_READ(reg)
-#define READ_MEM16(reg)         MEM16_READ(reg)
-#define READ_MEM8(reg)          MEM8_READ(reg)
+
+
+#define REG32_FIELD_SET(_data, _val, _fOffset, _fMask)      ((_data & ~(_fMask)) | ((_val << (_fOffset)) & (_fMask)))
+#define REG32_FIELD_GET(_data, _fOffset, _fMask)            ((_data & (_fMask)) >> (_fOffset))
+/* convert the range of bits [_mBit, _lBit] to mask */
+#define UINT32_BITS_MASK(_mBit, _lBit)                      ((0xFFFFFFFF >> (31 - _mBit)) ^ ((1 << _lBit) - 1))
 
 #if defined(__MODEL_USER__)
 #define UNCACHE_MASK            (0)

@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 33423 $
- * $Date: 2012-10-15 17:13:32 +0800 (Mon, 15 Oct 2012) $
+ * $Revision: 93380 $
+ * $Date: 2018-11-08 17:49:37 +0800 (Thu, 08 Nov 2018) $
  *
  * Purpose : Realtek Switch SDK Core Module In User Space.
  *
@@ -24,6 +24,7 @@
  * Include Files
  */
 #include <common/type.h>
+#include <common/util/rt_util_time.h>
 #include <rtcore/rtcore.h>
 
 /*
@@ -51,7 +52,7 @@
  * Note:
  *      None
  */
-extern int32 
+extern int32
 rtcore_usr_init(void);
 
 
@@ -95,6 +96,26 @@ rtcore_usr_intr_attach(uint32 unit, void (*fHandler)(void*), void *pHandler_para
  */
 extern int32
 rtcore_usr_intr_detach(uint32 unit, rtcore_intr_type_t type);
+
+/* Function Name:
+ *      rtcore_bsp_memsize_info
+ * Description:
+ *      Get current system High/Low/DMA size information for BSP.
+ *      DMA area is attached to the end of Low memory address.
+ * Input:
+ *      None
+ *      low_memory_size  - low memory size
+ *      high_memory_size - high memory size
+ *      dma_size         - DMA size
+ * Return:
+ *      RT_ERR_OK
+ *      RT_ERR_FAILED
+ * Note:
+ *      None
+ */
+extern
+int32 rtcore_system_memsize_info(uint32 * low_memory_size, uint32 
+* high_memory_size, uint32 * dma_size);
 
 #endif /* __RTCORE_DRV_USR_H__ */
 

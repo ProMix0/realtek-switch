@@ -11,6 +11,34 @@ mainmenu "Linux/MIPS Kernel Configuration"
 
 menu "RTK Universal BSP selection"
 
+config RTL9310_SERIES
+	bool "Realtek RTL9310 Board"
+	select DMA_NONCOHERENT
+	select SYS_SUPPORTS_BIG_ENDIAN
+	select SYS_HAS_CPU_MIPS32_R1
+	select SYS_HAS_CPU_MIPS32_R2
+	select SYS_SUPPORTS_32BIT_KERNEL
+	select HW_HAS_PCI
+	select IRQ_CPU
+	select IRQ_GIC
+	select MIPS_CPU_SCACHE
+	help
+	  This enables supports for Realtek RTL9310 Switch boards	
+
+
+config RTL9300_SERIES
+	bool "Realtek RTL9300 Board"
+	select DMA_NONCOHERENT
+	select SYS_SUPPORTS_BIG_ENDIAN
+	select SYS_HAS_CPU_MIPS32_R1
+	select SYS_HAS_CPU_MIPS32_R2
+	select SYS_SUPPORTS_32BIT_KERNEL
+	select HW_HAS_PCI
+	select IRQ_CPU
+	help
+	  This enables supports for Realtek RTL9300 Switch boards	
+
+
 config RTL8390_SERIES
 	bool "Realtek RTL8390/50 Board"
 	select DMA_NONCOHERENT
@@ -35,18 +63,6 @@ config RTL8380_SERIES
 	help
 	  This enables supports for Realtek RTL8380/30 Switch boards
 
-config RTL8328_SERIES
-	bool "Realtek RTL8328 Board"
-	select DMA_NONCOHERENT
-	select SYS_SUPPORTS_BIG_ENDIAN
-	select SYS_HAS_CPU_MIPS32_R1
-	select SYS_HAS_CPU_MIPS32_R2
-	select SYS_SUPPORTS_32BIT_KERNEL
-	select HW_HAS_PCI
-	select IRQ_CPU
-	help
-	  This enables supports for Realtek RTL8328 Switch boards
-
 endmenu
 
 menu "Machine selection"
@@ -67,18 +83,6 @@ menu "Machine selection"
 #	help
 #	  This enables supports for Realtek RTL8390 Switch boards	
 	
-#config RTL8328
-#	bool "Realtek RTL8328 Board"
-#	select DMA_NONCOHERENT
-#	select SYS_SUPPORTS_BIG_ENDIAN
-#	select SYS_HAS_CPU_MIPS32_R1
-#	select SYS_HAS_CPU_MIPS32_R2
-#	select SYS_SUPPORTS_32BIT_KERNEL
-#	select HW_HAS_PCI
-#	select IRQ_CPU
-#	help
-#	  This enables supports for Realtek RTL8328 Switch boards
-
 #config RTL8380
 #	bool "Realtek RTL8380 Board"
 #	select DMA_NONCOHERENT
@@ -992,6 +996,9 @@ config SYS_SUPPORTS_LITTLE_ENDIAN
 
 config IRQ_CPU
 	bool
+
+config IRQ_GIC
+    bool
 
 config IRQ_CPU_RM7K
 	bool

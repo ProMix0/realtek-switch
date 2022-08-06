@@ -17,11 +17,11 @@ CONFIG_MIPS16
 
 CONFIG_FLASH_SRAM_ONLY
 	If this option is Y, U-boot does not use the DRAM chip.
-	The data/bss/partial program text (for example, the flash driver) 
+	The data/bss/partial program text (for example, the flash driver)
 	is placed in SRAM, and the static data/program text is placed in FLASH.
 
 CONFIG_AUTO_DRAM_DETECT
-	If this option is Y, the DRAM size, bus width, 
+	If this option is Y, the DRAM size, bus width,
 	DRAM chip number is auto-detected.
 	The U-Boot must be executed from the Flash or EEPROM.
 
@@ -40,7 +40,7 @@ CONFIG_FLASH_BOOTING_BASE
 	0xbfc00000/0xbd000000: Flash data/instruction will not be cached
 
 CONFIG_FLASH_SIZE_GT4MB
-	If the flash size is greater than 4 megabytes, 
+	If the flash size is greater than 4 megabytes,
     this option must be selected.
 
 CFG_MAX_FLASH_SECT_64
@@ -58,3 +58,14 @@ CONFIG_SYS_TEXT_BASE
 	dram_size= 32MB, U-Boot Text Base=81F00000
 	dram_size= 64MB, U-Boot Text Base=83F00000
         dram_size=128MB, U-Boot Text Base=87F00000
+
+CONFIG_CONSTRUCT_LOADER
+    Construct basic parameters for PHY and MAC chips. This procedure
+    was designed in both RTK's bootloader and SDK. Should turn on one of them.
+
+CONFIG_CONSTRUCT_DISABLED
+    While choosing Chip Construct (e.g. new patch), it's allowed to
+    disable itself during booting. That is, no any patch procedure
+    will be applied.
+    (A command "rtk construct" can do the Chip Construct any time
+    in uboot.)

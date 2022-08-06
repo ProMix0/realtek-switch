@@ -110,6 +110,25 @@ static int get_hub_descriptor(struct usb_device *hdev, void *data, int size)
 	return -EINVAL;
 }
 
+int get_hub_descriptor_port(struct usb_device *hdev, void *data, int size, int port1)
+{
+	//struct usb_hub *hub = hdev_to_hub(hdev); //usb_hub_to_struct_hub(hdev);
+	//struct usb_device *dev = hub->ports[port1 - 1]->child;
+	struct usb_device *dev = hdev->children[port1 - 1];
+	printk("%s(%d): %p %d %p %d\n",__func__,__LINE__,dev, port1, data, size);
+	if (dev) {
+		memset(data, 0, size);
+
+		return usb_control_msg(dev, usb_rcvctrlpipe(dev, 0),
+				USB_REQ_GET_DESCRIPTOR, USB_DIR_IN,
+				(USB_DT_DEVICE << 8), 0, data, size,
+				USB_CTRL_GET_TIMEOUT);
+
+	} else
+		return 0;
+}
+EXPORT_SYMBOL_GPL(get_hub_descriptor_port);
+
 /*
  * USB 2.0 spec Section 11.24.2.1
  */

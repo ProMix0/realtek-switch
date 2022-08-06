@@ -3,6 +3,23 @@
 
 #include <configs/autoconf.h>
 
+#if CONFIG_LOADER_SHARE_SDK_CODE
+
+    #include "ioal/ioal_init.h"
+    #include "soc/type.h"
+    #include "ioal/mem32.h"
+    #define SWCORE_BASE_ADDR    SWCORE_VIRT_BASE
+    #define SOC_BASE_ADDR       SOC_VIRT_BASE
+    #define MEM32_WRITE_FIELD(reg,field_offset,field_mask,val)\
+        {\
+            uint32 regData;\
+            regData = MEM32_READ(reg);\
+            regData = regData & (~(field_mask));\
+            regData = regData | (((val) << (field_offset)) & (field_mask));\
+            MEM32_WRITE(reg, regData);\
+        }
+#else /* CONFIG_LOADER_SHARE_SDK_CODE */
+
 #define SWCORE_BASE_ADDR    0xBB000000
 #define SOC_BASE_ADDR       0xB8000000
 
@@ -21,7 +38,7 @@
  #define big_endian32(x) ((((x)&0xff000000)>>24)|(((x)&0x00ff0000)>>8)|(((x)&0x0000ff00)<<8)|(((x)&0x000000ff)<<24))
  #endif
 #else
- #ifndef big_endian32 
+ #ifndef big_endian32
  #define big_endian32(x) (x)
  #endif
 #endif
@@ -56,6 +73,7 @@
     }
 #endif
 #endif
+#endif /* CONFIG_LOADER_SHARE_SDK_CODE */
 
 #endif/*__RTK_REG_H__*/
 

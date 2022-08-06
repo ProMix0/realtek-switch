@@ -43,6 +43,7 @@
 #include <asm/system.h>
 #include <asm/unaligned.h>
 
+#include <common/rt_autoconf.h> /*RTK RTL93XX*/
 
 /*-------------------------------------------------------------------------*/
 
@@ -101,6 +102,12 @@ static const char	hcd_name [] = "ehci_hcd";
 
 #ifdef DEBUG
 #define EHCI_STATS
+#endif
+
+#if 1 /*RTK for Endian*/
+#define REG32(reg)   (*((volatile unsigned int *)(reg)))
+#define readl(x)  cpu_to_le32( REG32(x) )
+#define writel(val,addr) ({ REG32(addr)=cpu_to_le32(val); })
 #endif
 
 /* magic numbers that can affect system performance */
@@ -557,6 +564,7 @@ static int ehci_run (struct usb_hcd *hcd)
 }
 
 /*-------------------------------------------------------------------------*/
+extern void usb_host_check_port_status(void);
 
 static irqreturn_t ehci_irq (struct usb_hcd *hcd)
 {
@@ -565,6 +573,8 @@ static irqreturn_t ehci_irq (struct usb_hcd *hcd)
 	int			bh;
 
 	spin_lock (&ehci->lock);
+
+        usb_host_check_port_status(); /*Add by Management Switch Project*/
 
 	status = readl (&ehci->regs->status);
 
@@ -895,6 +905,12 @@ MODULE_LICENSE ("GPL");
 #define	PLATFORM_DRIVER		ehci_hcd_au1xxx_driver
 #endif
 
+#ifdef CONFIG_SDK_BSP_USBHCD
+#include "ehci-rtk_gen1.c"
+#define	PLATFORM_DRIVER		rtk_gen1_platform_driver
+extern int rtk_gen1_hcd_cs_init (void);
+#endif
+
 #if !defined(PCI_DRIVER) && !defined(PLATFORM_DRIVER)
 #error "missing bus glue for ehci-hcd"
 #endif
@@ -907,6 +923,12 @@ static int __init ehci_hcd_init(void)
 		 hcd_name,
 		 sizeof(struct ehci_qh), sizeof(struct ehci_qtd),
 		 sizeof(struct ehci_itd), sizeof(struct ehci_sitd));
+
+#ifdef CONFIG_SDK_BSP_USBHCD
+#if defined(CONFIG_RTL9300_SERIES) || defined(CONFIG_RTL9310_SERIES)
+    retval = rtk_gen1_hcd_cs_init();
+#endif
+#endif
 
 #ifdef PLATFORM_DRIVER
 	retval = platform_driver_register(&PLATFORM_DRIVER);

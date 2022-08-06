@@ -1,5 +1,5 @@
 #
-# Copyright (C) 2009 Realtek Semiconductor Corp. 
+# Copyright (C) 2009 Realtek Semiconductor Corp.
 #
 # Makefile for SDK Linux Rtnic Kernel Module
 #
@@ -14,6 +14,7 @@ endif
 
 TARGET = rtnic
 
+EXTRA_CFLAGS += -DRTK_LKM
 obj-$(CONFIG_SDK_DRIVER_RTNIC) += $(TARGET).o
 $(TARGET)-objs := rtnic_drv.o
 

@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp.
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
@@ -9,8 +9,8 @@
  * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
  * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 34374 $
- * $Date: 2012-11-15 16:19:10 +0800 (Thu, 15 Nov 2012) $
+ * $Revision: 83518 $
+ * $Date: 2017-11-16 14:53:05 +0800 (Thu, 16 Nov 2017) $
  *
  * Purpose : Definition the error number in the SDK.
  *
@@ -50,13 +50,7 @@ typedef enum rt_error_code_e
     RT_ERR_VLAN_C2SC_BLOCK_MODE,                    /* 0x00010009, incompatiable block mode, change block mode first                    */
     RT_ERR_VLAN_C2SC_BLOCK_DISABLED,                /* 0x0001000A, Ingress VLAN conversion block is disabled, enables it first          */
 
-    /* 0x0002xxxx for svlan */
-    RT_ERR_SVLAN_ENTRY_INDEX = 0x00020000,          /* 0x00020000, invalid svid entry no                                                */
-    RT_ERR_SVLAN_ETHER_TYPE,                        /* 0x00020001, invalid SVLAN ether type                                             */
-    RT_ERR_SVLAN_TABLE_FULL,                        /* 0x00020002, no empty entry in SVLAN table                                        */
-    RT_ERR_SVLAN_ENTRY_NOT_FOUND,                   /* 0x00020003, specified svlan entry not found                                      */
-    RT_ERR_SVLAN_EXIST,                             /* 0x00020004, SVLAN entry is exist                                                 */
-    RT_ERR_SVLAN_VID,                               /* 0x00020005, invalid svid                                                         */
+    /* 0x0002xxxx */
 
     /* 0x0003xxxx for MSTP */
     RT_ERR_MSTI = 0x00030000,                       /* 0x00030000, invalid msti                                                         */
@@ -73,6 +67,8 @@ typedef enum rt_error_code_e
     RT_ERR_RMA_ADDR = 0x00050000,                   /* 0x00050000, invalid rma mac address                                              */
     RT_ERR_RMA_ACTION,                              /* 0x00050001, invalid rma action                                                   */
     RT_ERR_RMA_MGMT_TYPE,                           /* 0x00050002, invalid type of management frame                                     */
+    RT_ERR_RMA_NOT_SUPPORT_GLOBAL,                  /* 0x00050003, this RMA is not supported in global configuration                    */
+    RT_ERR_RMA_NOT_SUPPORT_PORT,                    /* 0x00050004, this RMA is not supported in per-port configuration                  */
 
     /* 0x0006xxxx for L2 */
     RT_ERR_L2_HASH_KEY = 0x00060000,                /* 0x00060000, invalid L2 Hash key                                                  */
@@ -105,42 +101,32 @@ typedef enum rt_error_code_e
     RT_ERR_L2_PMSK_NOT_INIT,                        /* 0x0006001a, flooding portmask is not initialized                                 */
     RT_ERR_L2_IP6_CACHETBL_FULL,                    /* 0x0006001b, the IPv6 cache table is full                                         */
     RT_ERR_L2_IP6_HASHKEY_EXIST,                    /* 0x0006001c, the the same IPv6 hash key has already existed                       */
+    RT_ERR_L2_NEXTHOP_EXIST,                        /* 0x0006001d, this is a nexthop entry                                              */
+    RT_ERR_L2_NEXTHOP_NOT_EXIST,                    /* 0x0006001e, nexthop entry doesn't exist                                          */
+    RT_ERR_L2_N_TO_1_NOT_ENABLED,                   /* 0x0006001f, N:1 is not enabled                                                   */
+    RT_ERR_L2_PE_NOT_ENABLED,                       /* 0x00060020, Port Extension is not enabled                                        */
 
     /* 0x0007xxxx for FILTER/PIE/ACL/RANGE CHECK */
-    RT_ERR_FILTER_BLOCKNUM = 0x00070000,            /* 0x00070000, invalid block number                                                 */
-    RT_ERR_FILTER_ENTRYIDX,                         /* 0x00070001, invalid entry index                                                  */
-    RT_ERR_FILTER_CUTLINE,                          /* 0x00070002, invalid cutline value                                                */
-    RT_ERR_FILTER_FLOWTBLBLOCK,                     /* 0x00070003, block belongs to flow table                                          */
-    RT_ERR_FILTER_INACLBLOCK,                       /* 0x00070004, block belongs to ingress ACL                                         */
-    RT_ERR_FILTER_ACTION,                           /* 0x00070005, action doesn't consist to entry type                                 */
-    RT_ERR_FILTER_INACL_RULENUM,                    /* 0x00070006, invalid ACL rulenum                                                  */
-    RT_ERR_FILTER_INACL_TYPE,                       /* 0x00070007, entry type isn't an ingress ACL rule                                 */
-    RT_ERR_FILTER_INACL_EXIST,                      /* 0x00070008, ACL entry is already exit                                            */
-    RT_ERR_FILTER_INACL_EMPTY,                      /* 0x00070009, ACL entry is empty                                                   */
-    RT_ERR_FILTER_FLOWTBL_TYPE,                     /* 0x0007000a, entry type isn't an flow table rule                                  */
-    RT_ERR_FILTER_FLOWTBL_RULENUM,                  /* 0x0007000b, invalid flow table rulenum                                           */
-    RT_ERR_FILTER_FLOWTBL_EMPTY,                    /* 0x0007000c, flow table entry is empty                                            */
-    RT_ERR_FILTER_FLOWTBL_EXIST,                    /* 0x0007000d, flow table entry is already exist                                    */
-    RT_ERR_FILTER_METER_ID,                         /* 0x0007000e, invalid metering id                                                  */
-    RT_ERR_FILTER_LOG_ID,                           /* 0x0007000f, invalid log id                                                       */
-    RT_ERR_PIE_FIELD_TYPE,                          /* 0x00070010, invalid pie field type                                               */
-    RT_ERR_PIE_PHASE,                               /* 0x00070011, invalid pie phase                                                    */
-    RT_ERR_PIE_PHASE_NOT_SUPPORTED,                 /* 0x00070012, pie phase not supported in the chip                                  */
-    RT_ERR_ACL_BLOCK_INDEX,                         /* 0x00070013, invalid block index                                                  */
-    RT_ERR_ACL_TEMPLATE_INDEX,                      /* 0x00070014, invalid template index                                               */
-    RT_ERR_ACL_FIELD_TYPE,                          /* 0x00070015, invalid ACL field type                                               */
-    RT_ERR_ACL_FIELD_LOCATION,                      /* 0x00070016, specify field type to invalid field location                         */
-    RT_ERR_ACL_TEMPLATE_INCOMPATIBLE,               /* 0x00070017, try to map a ACL block to an incompatible template                   */
-    RT_ERR_ACL_CLEAR_INDEX,                         /* 0x00070018, end index is lower than start index                                  */
-    RT_ERR_ACL_BLOCK_POWER,                         /* 0x00070019, the block is power disabled                                          */
-    RT_ERR_ACL_PHASE,                               /* 0x0007001a, invalid ACL phase                                                    */
-    RT_ERR_RANGE_CHECK_TYPE,                        /* 0x0007001b, invalid range check type                                                    */    
-    
+    RT_ERR_PIE_FIELD_TYPE = 0x00070000,             /* 0x00070000, invalid pie field type                                               */
+    RT_ERR_PIE_PHASE,                               /* 0x00070001, invalid pie phase                                                    */
+    RT_ERR_PIE_PHASE_NOT_SUPPORTED,                 /* 0x00070002, pie phase not supported in the chip                                  */
+    RT_ERR_PIE_BLOCK_INDEX,                         /* 0x00070003, invalid block index                                                  */
+    RT_ERR_PIE_TEMPLATE_INDEX,                      /* 0x00070004, invalid template index                                               */
+    RT_ERR_PIE_FIELD_LOCATION,                      /* 0x00070005, specify field type to invalid field location                         */
+    RT_ERR_PIE_CLEAR_INDEX,                         /* 0x00070006, end index is lower than start index                                  */
+    RT_ERR_RANGE_CHECK_TYPE = 0x00071000,           /* 0x00071000, invalid range check type                                             */
+    RT_ERR_ACL_FIELD_TYPE = 0x00072000,             /* 0x00072000, invalid ACL field type                                               */
+    RT_ERR_ACL_TEMPLATE_INCOMPATIBLE,               /* 0x00072001, try to map a ACL block to an incompatible template                   */
+    RT_ERR_ACL_CLEAR_INDEX,                         /* 0x00072002, end index is lower than start index                                  */
+    RT_ERR_ACL_BLOCK_INDEX,                         /* 0x00072003, invalid block index                                                  */
+    RT_ERR_ACL_PHASE,                               /* 0x00072004, invalid ACL phase                                                    */
+  #if defined(CONFIG_SDK_RTL8380)
+    RT_ERR_ACL_AGGR_2,                            /* 0x00072005, only support first 6 blocks(entry0~767)                              */
+  #endif
+  #if (defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380))
+    RT_ERR_ACL_BLOCK_POWER,                         /* 0x00073000, the block is power disabled                                          */
     /* 0x0008xxxx for ACL Rate Limit */
-    RT_ERR_ACLRL_HTHR = 0x00080000,                 /* 0x00080000, invalid high threshold                                               */
-    RT_ERR_ACLRL_TIMESLOT,                          /* 0x00080001, invalid time slot                                                    */
-    RT_ERR_ACLRL_TOKEN,                             /* 0x00080002, invalid token amount                                                 */
-    RT_ERR_ACLRL_RATE,                              /* 0x00080003, invalid rate                                                         */
+  #endif  /* (defined(CONFIG_SDK_RTL8390) || defined(CONFIG_SDK_RTL8380)) */
 
     /* 0x0009xxxx for Link aggregation */
     RT_ERR_LA_CPUPORT = 0x00090000,                 /* 0x00090000, CPU port can not be aggregated port                                  */
@@ -155,6 +141,7 @@ typedef enum rt_error_code_e
     RT_ERR_LA_TRUNK_NOT_EXIST,                      /* 0x00090009, the trunk doesn't exist                                              */
     RT_ERR_LA_ALGO_ID,                              /* 0x0009000a, invalid trunk algorithm id                                           */
     RT_ERR_LA_ALGO_SHIFT,                           /* 0x0009000b, invalid trunk algorithm shift                                        */
+    RT_ERR_LA_STACK_TRUNK_ID,                    /* 0x0009000c, invalid stack trunk id                                                     */
 
     /* 0x000axxxx for storm filter */
     RT_ERR_SFC_TICK_PERIOD = 0x000a0000,            /* 0x000a0000, invalid SFC tick period                                              */
@@ -184,14 +171,14 @@ typedef enum rt_error_code_e
     RT_ERR_QOS_EBW_RATE,                            /* 0x000d0007, invalid egress bandwidth rate                                        */
     RT_ERR_QOS_SCHE_TYPE,                           /* 0x000d0008, invalid QoS scheduling type                                          */
     RT_ERR_QOS_QUEUE_WEIGHT,                        /* 0x000d0009, invalid Queue weight                                                 */
-    RT_ERR_QOS_DROP_PRECEDENCE,                     /* 0x000d000a, invalid drop precedence                                                 */
-    RT_ERR_QOS_DEI_VALUE,                           /* 0x000d000b, invalid DEI value                                                   */
+    RT_ERR_QOS_DROP_PRECEDENCE,                     /* 0x000d000a, invalid drop precedence                                              */
+    RT_ERR_QOS_DEI_VALUE,                           /* 0x000d000b, invalid DEI value                                                    */
 
     /* 0x000exxxx for port ability */
     RT_ERR_PHY_PAGE_ID = 0x000e0000,                /* 0x000e0000, invalid PHY page id                                                  */
     RT_ERR_PHY_REG_ID,                              /* 0x000e0001, invalid PHY reg id                                                   */
     RT_ERR_PHY_DATAMASK,                            /* 0x000e0002, invalid PHY data mask                                                */
-    RT_ERR_PHY_AUTO_NEGO_MODE,                      /* 0x000e0003, invalid PHY auto-negotiation mode*/
+    RT_ERR_PHY_AUTO_NEGO_MODE,                      /* 0x000e0003, invalid PHY auto-negotiation mode                                    */
     RT_ERR_PHY_SPEED,                               /* 0x000e0004, invalid PHY speed setting                                            */
     RT_ERR_PHY_DUPLEX,                              /* 0x000e0005, invalid PHY duplex setting                                           */
     RT_ERR_PHY_FORCE_ABILITY,                       /* 0x000e0006, invalid PHY force mode ability parameter                             */
@@ -201,7 +188,9 @@ typedef enum rt_error_code_e
     RT_ERR_PHY_RTCT_TIMEOUT,                        /* 0x000e000a, PHY RTCT timeout                                                     */
     RT_ERR_PHY_AUTO_ABILITY,                        /* 0x000e000b, invalid PHY auto mode ability parameter                              */
     RT_ERR_PHY_FIBER_LINKUP,                        /* 0x000e000c, Access copper PHY is not permit when fiber is linkup                 */
-    RT_ERR_PHY_ACCESS_FAIL,                         /* 0x000e000d, Access PHY fail */
+    RT_ERR_PHY_ACCESS_FAIL,                         /* 0x000e000d, Access PHY fail                                                      */
+    RT_ERR_PHY_MEDIA,                               /* 0x000e000e, invalid PHY media                                                    */
+    RT_ERR_PHY_NOT_MATCH,                           /* 0x000e000f, PHY model type not match                                             */
 
     /* 0x000fxxxx for mirror */
     RT_ERR_MIRROR_DIRECTION = 0x000f0000,           /* 0x000f0000, invalid error mirror direction                                       */
@@ -221,8 +210,7 @@ typedef enum rt_error_code_e
     RT_ERR_STAT_INVALID_SMON_CNTR,                  /* 0x00100004, Invalid SMON Counter                                                 */
     RT_ERR_STAT_SMON_CNTR_FAIL,                     /* 0x00100005, Could not retrieve/reset SMON Counter                                */
 
-    /* 0x0011xxxx for dot1x */
-    RT_ERR_DOT1X_INVALID_DIRECTION = 0x00110000,    /* 0x00110000, Invalid Authentication Direction                                     */
+    /* 0x0011xxxx */
 
     /* 0x0012xxxx for ptp */
     RT_ERR_PTP_INVALID_TIMESTAMP = 0x00120000,      /* 0x00120000, Invalid PTP timestamp                                                */
@@ -235,6 +223,32 @@ typedef enum rt_error_code_e
     RT_ERR_PORT_VLAN_ISO_VID_EXIST_IN_OTHER_IDX = 0x00140000,    /* 0x00140000, VID exists in other entry                               */
     RT_ERR_PORT_VLAN_ISO_VID_NOT_FOUND,                          /* 0x00140001, VID not found                                           */
     RT_ERR_PORT_VLAN_ISO_NO_EMPTY_ENTRY,                         /* 0x00140002, No VLAN isolation entry is empty                        */
+
+    /* 0x0015xxxx for L3 routing */
+    RT_ERR_INTF_MTU_VARIETY_EXCEEDS = 0x00150000,   /* 0x00150000, interface MTU variety exceeds the maximum                            */
+    RT_ERR_MCAST_GROUP_NOT_FOUND,                   /* 0x00150001, group not found                                                      */
+    RT_ERR_MCAST_GROUP_UNBIND,                      /* 0x00150002, group not bind                                                       */
+    RT_ERR_IPMC_ADDR,                               /* 0x00150003, invalid multicat ip address                                          */
+    RT_ERR_INTF_NOT_EXIST,                          /* 0x00150004, interface ID not exsit                                               */
+    RT_ERR_NEXTHOP_NOT_EXIST,                       /* 0x00150005, Path ID (next-hop index) not exsit                                   */
+    RT_ERR_MTU_EXCEED,                        	    /* 0x00150006, interface MTU value is too big (over maximum)                        */
+    RT_ERR_TTL_EXCEED,                        	    /* 0x00150007, interface TTL value is too big (over maximum)                        */
+
+    /* 0x0016xxxx for OpenFlow related */
+    RT_ERR_OF_FIELD_TYPE = 0x00160000,              /* 0x00160000, Invalid match field type                                             */
+    RT_ERR_OF_FT_PHASE,                             /* 0x00160001, Invalid Flow Table phase                                             */
+    RT_ERR_OF_SET_FIELD_ID,                         /* 0x00160002, Invalid set field ID                                                 */
+    RT_ERR_OF_SET_FIELD_TYPE,                       /* 0x00160003, Invalid set field type                                               */
+    RT_ERR_VALID_ENTRY_EXIST,                       /* 0x00160004, Valid entry is existed                                               */
+    RT_ERR_OF_BLOCK_PHASE,                          /* 0x00160005, The block is not belonged to Flow Table                              */
+
+    /* 0x0018xxxx for stacking related */
+    RT_ERR_STACK_DEV_ID = 0x00180000,               /* 0x00180000, Invalid stacking device ID                                           */
+    RT_ERR_STACK_PORT_ID,                           /* 0x00180001, Invalid stacking port ID                                               */
+    RT_ERR_STACK_PORT_NUM,                          /* 0x00180002, Number of stacking ports exceeds the maximum            */
+
+    /* 0x0019xxxx for BPE related */
+    RT_ERR_BPE_NO_EMPTY_ENTRY = 0x00190000,         /* 0x00190000, no empty entry */
 
     RT_ERR_END                                      /* The symbol is the latest symbol                                                  */
 } rt_error_code_t;

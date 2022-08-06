@@ -1,16 +1,16 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp. 
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
- * Corporation and/or its licensors, and only be used, duplicated, 
- * modified or distributed under the authorized license from Realtek. 
+ * Corporation and/or its licensors, and only be used, duplicated,
+ * modified or distributed under the authorized license from Realtek.
  *
- * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER 
- * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED. 
+ * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
+ * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 10503 $
- * $Date: 2010-06-28 17:40:15 +0800 (Mon, 28 Jun 2010) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : Definition those APIs interface for separating OS depend system call.
  *           Let the RTK SDK call the layer and become OS independent SDK package.
@@ -25,7 +25,11 @@
 /*
  * Include Files
  */
+#ifdef __BOOTLOADER__
+
+#else
 #include <common/rt_autoconf.h>
+#endif
 #include <common/type.h>
 
 /*
@@ -42,15 +46,15 @@
 
 /* Definition osal_ntohs, osal_ntohl, osal_htons and osal_htonl macro */
 #if defined(CONFIG_SDK_ENDIAN_LITTLE)
-	#define osal_ntohs(x)   (swaps16(x))
-	#define osal_ntohl(x)   (swapl32(x))
-	#define osal_htons(x)   (swaps16(x))
-	#define osal_htonl(x)   (swapl32(x))
+    #define osal_ntohs(x)   (swaps16(x))
+    #define osal_ntohl(x)   (swapl32(x))
+    #define osal_htons(x)   (swaps16(x))
+    #define osal_htonl(x)   (swapl32(x))
 #else
-	#define osal_ntohs(x)	(x)
-	#define osal_ntohl(x)	(x)
-	#define osal_htons(x)	(x)
-	#define osal_htonl(x)	(x)
+    #define osal_ntohs(x)   (x)
+    #define osal_ntohl(x)   (x)
+    #define osal_htons(x)   (x)
+    #define osal_htonl(x)   (x)
 #endif
 
 #endif /* __OSAL_INET_H__ */

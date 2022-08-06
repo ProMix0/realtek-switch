@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp.
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
@@ -9,8 +9,8 @@
  * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
  * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 50086 $
- * $Date: 2014-08-12 15:16:36 +0800 (Tue, 12 Aug 2014) $
+ * $Revision: 76519 $
+ * $Date: 2017-03-14 18:24:23 +0800 (Tue, 14 Mar 2017) $
  *
  * Purpose : chip register and its field definition in the SDK.
  *
@@ -30,6 +30,10 @@
 /*
  * Data Type Declaration
  */
+
+/* To be modified, define below macro during Register Default Value test */
+#undef CONFIG_SDK_REG_DFLT_VAL
+#undef CONFIG_SDK_REG_FIELD_TYPE
 
 #if defined(CONFIG_SDK_REG_FIELD_TYPE)
 /* register field structure definition */
@@ -54,17 +58,20 @@ typedef struct rtk_regField_s
 #if defined(CONFIG_SDK_REG_FIELD_TYPE)
     rtk_field_type_t type;    /* r/w type */
 #endif
+#if defined(CONFIG_SDK_REG_DFLT_VAL)
+    uint32 default_value;     /* default value */
+#endif
 } rtk_regField_t;
 
 /* register structure definition */
 typedef struct rtk_reg_s
 {
     uint32 offset;            /* offset address */
-    uint32 field_num;         /* total field numbers */
+    uint32 field_num:16;         /* total field numbers */
     uint32 lport:8;           /* port start index */
     uint32 hport:8;           /* port end index */
-    uint32 larray:8;          /* array start index */
-    uint32 harray:8;          /* array end index */
+    uint32 larray:16;          /* array start index */
+    uint32 harray:16;          /* array end index */
     uint32 portlist_index:16;  /* portlist index */
     uint32 bit_offset:16;      /* array offset */
     rtk_regField_t *pFields;   /* register fields */

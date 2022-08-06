@@ -1,0 +1,58 @@
+# Copyright (C) 2015 Realtek Semiconductor Corp.
+#
+# Makefile for including all system configurations
+#
+
+export OS_TYPE              := uClinux
+export KERNEL_DIR           := kernel
+export SDK_DIR              := sdk
+export SDK_SYS_DIR          := sdk/system
+export SDK_PATH             := $(ROOT_PATH)/sdk
+export SDK_SYSTEM_PATH      := $(SDK_PATH)/system
+export SDK_CONFIG           := $(SDK_PATH)/config/.config
+export SDK_BUILD_PATH       := $(SDK_PATH)/build
+
+sinclude $(ROOT_PATH)/$(KERNEL_DIR)/$(OS_TYPE)/.config
+sinclude $(ROOT_PATH)/$(KERNEL_DIR)/$(OS_TYPE)/config.arch
+sinclude $(SDK_CONFIG)
+
+CROSS_COMPILE               := rtk-ms-2.0.0-linux-
+ifeq ($(CONFIG_SDK_OS_KERNEL_OTHER),y)
+    #CROSS_COMPILE          := msdk-elf-
+    #CROSS_COMPILE          := msdk-4.4.7-linux-
+    #CROSS_COMPILE          :=
+endif
+CC                          := $(CROSS_COMPILE)gcc $(CPUCFLAGS)
+AS                          := $(CROSS_COMPILE)as $(CPUCFLAGS)
+CXX                         := $(CROSS_COMPILE)g++ $(CPUCFLAGS)
+AR                          := $(CROSS_COMPILE)ar
+LD                          := $(CROSS_COMPILE)ld $(CPULDFLAGS)
+OBJCOPY                     := $(CROSS_COMPILE)objcopy
+RANLIB                      := $(CROSS_COMPILE)ranlib
+STRIPTOOL                   := $(CROSS_COMPILE)strip
+STRIP                       := $(STRIPTOOL)
+
+
+SDK_INCLUDE                 = $(ROOT_PATH)/$(SDK_DIR)/include
+DRV_INCLUDE                 = $(ROOT_PATH)/$(SDK_DIR)/system/linux
+SYS_INCLUDE                 = $(ROOT_PATH)/$(SDK_DIR)/system/include
+
+ifeq ($(CONFIG_SDK_KERNEL_LINUX),y)
+    EXTRA_CFLAGS           += -D__linux__
+endif
+
+
+#EXTRA_CFLAGS                += -Iinclude/asm-mips/mach-realtek/rtl83xx-universal-bsp
+EXTRA_CFLAGS                += -Os
+#EXTRA_CFLAGS               += -U_MIPS_ISA -D_MIPS_ISA=_MIPS_ISA_MIPS32 -Wa,-mips32 -Wa,--trap
+EXTRA_CFLAGS                += -Wall -Werror -Wstrict-prototypes -Wundef
+EXTRA_CFLAGS                += -Wno-trigraphs -fno-strict-aliasing -fno-common
+EXTRA_CFLAGS                += -mabi=32 -G 0 -mno-abicalls -fno-pic -pipe -msoft-float -ffreestanding
+#EXTRA_CFLAGS               += -fno-builtin
+#EXTRA_CFLAGS               += -Iinclude/asm-mips/mach-generic -fomit-frame-pointer  -fno-stack-protector -Wdeclaration-after-statement -Wno-pointer-sign
+#EXTRA_CFLAGS               += -mlong-calls
+
+EXTRA_CFLAGS                += -I$(SDK_INCLUDE) -I$(SYS_INCLUDE)
+#EXTRA_CFLAGS               += -include include/linux/autoconf.h
+#EXTRA_CFLAGS               += -Iinclude
+

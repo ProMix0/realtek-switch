@@ -43,9 +43,6 @@ dir_  =
 dir_$(CONFIG_SYS_APP)		            += switch
 dir_$(CONFIG_SDK_APP_COMPILE)               += switch
 
-dir_$(CONFIG_JFFS_FS)                       += mtd-utils
-dir_$(CONFIG_JFFS2_FS)                      += mtd-utils
-
 dir_$(CONFIG_USER_AGETTY_AGETTY)            += agetty
 dir_$(CONFIG_USER_APPWEB_APPWEB)            += appWeb
 dir_$(CONFIG_USER_ARJ_ARJ)                  += arj
@@ -233,18 +230,6 @@ dir_$(CONFIG_USER_NETCAT_NETCAT)            += netcat
 dir_$(CONFIG_USER_NETFLASH_NETFLASH)        += netflash
 dir_$(CONFIG_USER_NETPERF_NETPERF)          += netperf
 dir_$(CONFIG_USER_NETPERF_NETSERVER)        += netperf
-dir_$(CONFIG_USER_NET_TOOLS_ARP)            += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_HOSTNAME)       += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_IFCONFIG)       += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_NAMEIF)         += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_NETSTAT)        += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_PLIPCONFIG)     += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_RARP)           += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_ROUTE)          += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_SLATTACH)       += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_IPMADDR)        += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_IPTUNNEL)       += net-tools
-#dir_$(CONFIG_USER_NET_TOOLS_MII_TOOL)       += net-tools
 dir_$(CONFIG_USER_NET_TOOLS_MII_TOOL_FEC)   += mii-tool-fec
 dir_$(CONFIG_USER_NETSTAT_NAT_NETSTAT_NAT)  += netstat-nat
 dir_$(CONFIG_USER_NOOOM_NOOOM)              += nooom
@@ -420,6 +405,7 @@ dir_$(CONFIG_USER_ZEBRA_BGPD_BGPD)          += zebra
 dir_$(CONFIG_USER_ZEBRA_OSPFD_OSPFD)        += zebra
 dir_$(CONFIG_USER_ZEBRA_RIPD_RIPD)          += zebra
 dir_$(CONFIG_USER_ZEBRA_ZEBRA_ZEBRA)        += zebra
+dir_y                                       += mtd-utils-1.5.2
 
 ifeq ($(shell [[ '$(CONFIG_SYS_CODEBASE)' == 'TURNKEY' && '$(CONFIG_LINUXDIR)' == 'linux-2.6.32.x' ]] && echo true ),true)
 dir_y                                       += busybox-1.20.2

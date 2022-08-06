@@ -30,11 +30,17 @@
 
 static uint32_t _chipFamily(void)
 {
-#ifdef CONFIG_RTL839XS
+#ifdef CONFIG_SDK_RTL8390
     return LOADER_TAIL_CHIP_839X;
 #endif
-#ifdef CONFIG_RTL838XS
+#ifdef CONFIG_SDK_RTL8380
     return LOADER_TAIL_CHIP_838X;
+#endif
+#ifdef CONFIG_SDK_RTL9300
+    return LOADER_TAIL_CHIP_930X;
+#endif
+#ifdef CONFIG_SDK_RTL9310
+    return LOADER_TAIL_CHIP_931X;
 #endif
 }
 
@@ -61,7 +67,6 @@ main(int argc, char *argv[])
 {
     char *loader;
     FILE *fp = NULL;
-    uint32_t tmp;
     loader_tail_t loaderInfo;
     uint32_t size = 0;
     uint32_t crc = 0;

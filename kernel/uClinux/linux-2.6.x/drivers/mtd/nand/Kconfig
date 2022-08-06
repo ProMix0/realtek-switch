@@ -239,4 +239,35 @@ config MTD_NAND_NANDSIM
 	  The simulator may simulate various NAND flash chips for the
 	  MTD nand layer.
 
+choice
+	prompt "Realtek NAND Flash Controller"
+	depends on MTD_NAND
+
+	config MTD_SPI_NAND_RTK
+		bool "Realtek SPI NAND Flash Driver"
+endchoice
+
+choice
+	prompt "SPI NAND drver version"
+	depends on MTD_SPI_NAND_RTK
+	config RTK_SPI_NAND_GEN2
+		bool "SPI NAND driver gen 2"
+endchoice
+
+choice
+	prompt "ECC driver version"
+	depends on MTD_SPI_NAND_RTK || MTD_ONFI_NAND_RTK
+	config RTK_ECC_GEN1
+		bool "ECC driver"
+	config RTK_ECC_GEN2
+		bool "ECC driver gen 2"
+endchoice
+
+
+config RTK_NAND_BBT
+        tristate "Support NAND Flash Bad Block Table (BBT)"
+        depends on MTD_NAND
+        help
+          This will create bad block table for Realtek Nand flash chip.
+
 endmenu

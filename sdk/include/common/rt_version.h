@@ -1,5 +1,5 @@
 /*
- * Copyright (C) 2009 Realtek Semiconductor Corp.
+ * Copyright (C) 2009-2016 Realtek Semiconductor Corp.
  * All Rights Reserved.
  *
  * This program is the proprietary software of Realtek Semiconductor
@@ -9,8 +9,8 @@
  * ANY USE OF THE SOFTWARE OTHER THAN AS AUTHORIZED UNDER
  * THIS LICENSE OR COPYRIGHT LAW IS PROHIBITED.
  *
- * $Revision: 57335 $
- * $Date: 2015-03-30 14:25:25 +0800 (Mon, 30 Mar 2015) $
+ * $Revision: 71708 $
+ * $Date: 2016-09-19 11:31:17 +0800 (Mon, 19 Sep 2016) $
  *
  * Purpose : Definition the version information in the SDK.
  *
@@ -25,6 +25,6 @@
  * Symbol Definition
  */
 
-#define RT_VERSION_SDK                      "v2.1.4.53590"
+#define RT_VERSION_SDK                      "TRUNK_CURRENT"
 
 #endif /* __COMMON_RT_VERSION_H__ */

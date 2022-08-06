@@ -67,86 +67,86 @@ unsigned const long mips_io_port_base = -1;
 
 int __board_early_init_f(void)
 {
-	/*
-	 * Nothing to do in this dummy implementation
-	 */
-	return 0;
+    /*
+     * Nothing to do in this dummy implementation
+     */
+    return 0;
 }
 int board_early_init_f(void)
-	__attribute__((weak, alias("__board_early_init_f")));
+    __attribute__((weak, alias("__board_early_init_f")));
 
 static int init_func_ram(void)
 {
-#ifdef	CONFIG_BOARD_TYPES
-	int board_type = gd->board_type;
+#ifdef    CONFIG_BOARD_TYPES
+    int board_type = gd->board_type;
 #else
-	int board_type = 0;	/* use dummy arg */
+    int board_type = 0;    /* use dummy arg */
 #endif
-	puts("DRAM:  ");
+    puts("DRAM:  ");
 
-	gd->ram_size = initdram(board_type);
-	if (gd->ram_size > 0) {
-		print_size(gd->ram_size, "\n");
-		return 0;
-	}
-	puts(failed);
-	return 1;
+    gd->ram_size = initdram(board_type);
+    if (gd->ram_size > 0) {
+        print_size(gd->ram_size, "\n");
+        return 0;
+    }
+    puts(failed);
+    return 1;
 }
 
 static int display_banner(void)
 {
 
-	printf("\n\n%s\n\n", version_string);
-	return 0;
+    printf("\n\n%s\n\n", version_string);
+    return 0;
 }
 
 #ifndef CONFIG_SYS_NO_FLASH
 static void display_flash_config(ulong size)
 {
-	puts("Flash: ");
-	print_size(size, "\n");
+    puts("Flash: ");
+    print_size(size, "\n");
 }
 #endif
 
 static int init_baudrate(void)
 {
-#define	N_BAUDRATES (sizeof(baudrate_table) / sizeof(baudrate_table[0]))
-	const unsigned int baudrate_table[] = CONFIG_SYS_BAUDRATE_TABLE;
-	unsigned int br_from_divisor;
-	unsigned int diff, prev_diff = 0xFFFFFFFF;
-	int i;
+#define    N_BAUDRATES (sizeof(baudrate_table) / sizeof(baudrate_table[0]))
+    const unsigned int baudrate_table[] = CONFIG_SYS_BAUDRATE_TABLE;
+    unsigned int br_from_divisor;
+    unsigned int diff, prev_diff = 0xFFFFFFFF;
+    int i;
 
-	if (parameters.soc.peri_info.baudrate_divisor == 0x0) {
+    if (parameters.soc.peri_info.baudrate_divisor == 0x0) {
 #ifdef CONFIG_FOLLOW_PLR_TO_DIS_UART
-		gd->baudrate = 0;
+        gd->baudrate = 0;
 #else
-		gd->baudrate = getenv_ulong("baudrate", 10, CONFIG_BAUDRATE);
-		parameters._uart_init(CONSOLE_CH_INDEX,0); /* _uart_init is assign_uart_fp() to recover _uart function pointers */
+        gd->baudrate = getenv_ulong("baudrate", 10, CONFIG_BAUDRATE);
+        parameters._uart_init(CONSOLE_CH_INDEX,0); /* _uart_init is assign_uart_fp() to recover _uart function pointers */
 #endif /* #ifdef FOLLOW_PLR_TO_DIS_UART */
-	} else {
-		br_from_divisor = (CONFIG_SYS_HZ /
-		                   ((16 * parameters.soc.peri_info.baudrate_divisor) -
-		                    (16 * CONFIG_UART_DIVISOR_MOD) -
-		                    8));
+    } else {
+        br_from_divisor = (CONFIG_SYS_HZ /
+                           ((16 * parameters.soc.peri_info.baudrate_divisor) -
+                            (16 * CONFIG_UART_DIVISOR_MOD) -
+                            8));
 
-		for (i=0; i<N_BAUDRATES; i++) {
-			if (baudrate_table[i] > br_from_divisor) {
-				diff = baudrate_table[i] - br_from_divisor;
-			} else {
-				diff = br_from_divisor - baudrate_table[i];
-			}
+        for (i=0; i<N_BAUDRATES; i++) {
+            if (baudrate_table[i] > br_from_divisor) {
+                diff = baudrate_table[i] - br_from_divisor;
+            } else {
+                diff = br_from_divisor - baudrate_table[i];
+            }
 
-			if (diff > prev_diff) {
-				break;
-			} else {
-				prev_diff = diff;
-			}
-		}
-		br_from_divisor = baudrate_table[i-1];
-		gd->baudrate = getenv_ulong("baudrate", 10, br_from_divisor);
-	}
+            if (diff > prev_diff) {
+                break;
+            } else {
+                prev_diff = diff;
+            }
+        }
+        br_from_divisor = baudrate_table[i-1];
+        gd->baudrate = getenv_ulong("baudrate", 10, br_from_divisor);
+    }
 
-	return 0;
+    return 0;
 }
 
 
@@ -173,68 +173,68 @@ static int init_baudrate(void)
 typedef int (init_fnc_t)(void);
 
 init_fnc_t *init_sequence[] = {
-	board_early_init_f,
-	timer_init,
-	env_init,		/* initialize environment */
-	//init_baudrate,		/* initialize baudrate settings */
-	//serial_init,		/* serial communications setup */
-	//console_init_f,
-	display_banner,		/* say that we are here */
-	checkboard,
-	init_func_ram,
-	NULL,
+    board_early_init_f,
+    timer_init,
+    env_init,        /* initialize environment */
+    //init_baudrate,        /* initialize baudrate settings */
+    //serial_init,        /* serial communications setup */
+    //console_init_f,
+    display_banner,        /* say that we are here */
+    checkboard,
+    init_func_ram,
+    NULL,
 };
 
 
 void board_init_f(ulong bootflag)
 {
-	gd_t gd_data, *id;
-	bd_t *bd;
-	init_fnc_t **init_fnc_ptr;
+    gd_t gd_data, *id;
+    bd_t *bd;
+    init_fnc_t **init_fnc_ptr;
 
-	/* set .bss to zero */
-	memset(&uboot_end_data, 0, ((void *)&uboot_end) - ((void *)&uboot_end_data));
+    /* set .bss to zero */
+    memset(&uboot_end_data, 0, ((void *)&uboot_end) - ((void *)&uboot_end_data));
 
-	/* Pointer is writable since we allocated a register for it.
-	 */
-	gd = &gd_data;
-	/* compiler optimization barrier needed for GCC >= 3.4 */
-	__asm__ __volatile__("" : : : "memory");
+    /* Pointer is writable since we allocated a register for it.
+     */
+    gd = &gd_data;
+    /* compiler optimization barrier needed for GCC >= 3.4 */
+    __asm__ __volatile__("" : : : "memory");
 
-	memset((void *)gd, 0, sizeof(gd_t));
+    memset((void *)gd, 0, sizeof(gd_t));
 
-	for (init_fnc_ptr = init_sequence; *init_fnc_ptr; ++init_fnc_ptr) {
-		if ((*init_fnc_ptr)() != 0)
-			hang();
-	}
+    for (init_fnc_ptr = init_sequence; *init_fnc_ptr; ++init_fnc_ptr) {
+        if ((*init_fnc_ptr)() != 0)
+            hang();
+    }
 
-	mem_malloc_init((ulong)__builtin_alloca(TOTAL_MALLOC_LEN), TOTAL_MALLOC_LEN);
+    mem_malloc_init((ulong)__builtin_alloca(TOTAL_MALLOC_LEN), TOTAL_MALLOC_LEN);
 
-	bd = (bd_t *)__builtin_alloca(sizeof(bd_t));
-	gd->bd = bd;
+    bd = (bd_t *)__builtin_alloca(sizeof(bd_t));
+    gd->bd = bd;
 
-	id = (gd_t *)__builtin_alloca(sizeof(gd_t));
+    id = (gd_t *)__builtin_alloca(sizeof(gd_t));
 
-	bd->bi_boot_params = (unsigned long)__builtin_alloca(CONFIG_SYS_BOOTPARAMS_LEN);
+    bd->bi_boot_params = (unsigned long)__builtin_alloca(CONFIG_SYS_BOOTPARAMS_LEN);
 
-	/*
-	 * Save local variables to board info struct
-	 */
-	bd->bi_memstart	= CONFIG_SYS_SDRAM_BASE;	/* start of DRAM */
-	bd->bi_memsize	= gd->ram_size;		/* size of DRAM in bytes */
-	bd->bi_baudrate	= gd->baudrate;		/* Console Baudrate */
+    /*
+     * Save local variables to board info struct
+     */
+    bd->bi_memstart    = CONFIG_SYS_SDRAM_BASE;    /* start of DRAM */
+    bd->bi_memsize    = gd->ram_size;        /* size of DRAM in bytes */
+    bd->bi_baudrate    = gd->baudrate;        /* Console Baudrate */
 
-	memcpy(id, (void *)gd, sizeof(gd_t));
+    memcpy(id, (void *)gd, sizeof(gd_t));
 
-	/* Obtain kernel address from preloader. */
-	load_addr = parameters.soc.layout.kernel1_addr;
-	load_addr += CONFIG_SYS_FLASH_BASE;
+    /* Obtain kernel address from preloader. */
+    load_addr = parameters.soc.layout.kernel1_addr;
+    load_addr += CONFIG_SYS_FLASH_BASE;
 
-	__asm__ __volatile__("" : : : "memory");
+    __asm__ __volatile__("" : : : "memory");
 
-	board_init_r(id, CONFIG_SYS_TEXT_BASE);
+    board_init_r(id, CONFIG_SYS_TEXT_BASE);
 
-	/* NOTREACHED - relocate_code() does not return */
+    /* NOTREACHED - relocate_code() does not return */
 }
 
 /*
@@ -247,133 +247,123 @@ void board_init_f(ulong bootflag)
 void board_init_r(gd_t *id, ulong dest_addr)
 {
 #ifdef CONFIG_INTERRUPT_SUPPORT
-	unsigned int ebase_org;
-	unsigned int uboot_ebase;
+    unsigned int ebase_org;
+    unsigned int uboot_ebase;
 #endif
 #ifndef CONFIG_SYS_NO_FLASH
-	ulong size;
+    ulong size;
 #endif
-	extern void malloc_bin_reloc(void);
+    extern void malloc_bin_reloc(void);
 #ifndef CONFIG_ENV_IS_NOWHERE
-	extern char *env_name_spec;
+    extern char *env_name_spec;
 #endif
-	bd_t *bd;
+    bd_t *bd;
 
-	gd = id;
-	gd->flags |= GD_FLG_RELOC;	/* tell others: relocation done */
+    gd = id;
+    gd->flags |= GD_FLG_RELOC;    /* tell others: relocation done */
 #ifdef CONFIG_INTERRUPT_SUPPORT
-	ebase_org = read_c0_ebase();
-	uboot_ebase = UBOOT_EBASE;
-	write_c0_ebase(uboot_ebase);
+    ebase_org = read_c0_ebase();
+    uboot_ebase = UBOOT_EBASE;
+    write_c0_ebase(uboot_ebase);
 
-	/* Inform CPU the base address of exception handler. */
-	set_exception_base(CONFIG_EXCEPTION_BASE);
+    /* Inform CPU the base address of exception handler. */
+    set_exception_base(CONFIG_EXCEPTION_BASE);
 
 #endif /*CONFIG_INTERRUPT_SUPPORT*/
 
-	debug("Now running in RAM - U-Boot at: %08lx\n", dest_addr);
+    debug("Now running in RAM - U-Boot at: %08lx\n", dest_addr);
 
-	gd->reloc_off = 0;
+    gd->reloc_off = 0;
 
-	monitor_flash_len = (ulong)&uboot_end_data - dest_addr;
+    monitor_flash_len = (ulong)&uboot_end_data - dest_addr;
 
 #ifdef CONFIG_POST
-	post_init_f();
+    post_init_f();
 #endif
 
 #if defined(CONFIG_NEEDS_MANUAL_RELOC)
-	/*
-	 * We have to relocate the command table manually
-	 */
-	fixup_cmdtable(&__u_boot_cmd_start,
-		(ulong)(&__u_boot_cmd_end - &__u_boot_cmd_start));
+    /*
+     * We have to relocate the command table manually
+     */
+    fixup_cmdtable(&__u_boot_cmd_start,
+        (ulong)(&__u_boot_cmd_end - &__u_boot_cmd_start));
 #endif /* defined(CONFIG_NEEDS_MANUAL_RELOC) */
 
-	/* there are some other pointer constants we must deal with */
+    /* there are some other pointer constants we must deal with */
 #ifndef CONFIG_ENV_IS_NOWHERE
-	env_name_spec += gd->reloc_off;
+    env_name_spec += gd->reloc_off;
 #endif
 
-	bd = gd->bd;
+    bd = gd->bd;
 
 #ifndef CONFIG_SYS_NO_FLASH
-	size = flash_init();
-	display_flash_config(size);
-	bd->bi_flashsize = size;
+    size = flash_init();
+    display_flash_config(size);
+    bd->bi_flashsize = size;
 #endif
-#if defined(CONFIG_RTL8396M_DEMO)
-    {
-        unsigned int val;
 
-        REG32(0xbb000ff4) = 0xa0000000;
-        val = REG32(0xbb0002ac);
-        if ((val & 0x7) == 0x3)
-            REG32(0xbb00000c) = 0x0;
-        REG32(0xbb000ff4) &= 0xfffffff;
-    }
-#endif  /* CONFIG_RTL8396M_DEMO */
 #ifdef CONFIG_CMD_SF
-	puts("SPI-F: ");
-	spi_flash_init();
+    puts("SPI-F: ");
+    spi_flash_init();
 #endif
 
-	bd->bi_flashstart = CONFIG_SYS_FLASH_BASE;
+    bd->bi_flashstart = CONFIG_SYS_FLASH_BASE;
 #if CONFIG_SYS_MONITOR_BASE == CONFIG_SYS_FLASH_BASE
-	bd->bi_flashoffset = monitor_flash_len;	/* reserved area for U-Boot */
+    bd->bi_flashoffset = monitor_flash_len;    /* reserved area for U-Boot */
 #else
-	bd->bi_flashoffset = 0;
+    bd->bi_flashoffset = 0;
 #endif
 #ifdef CONFIG_CMD_NAND
-	nand_init();		/* go init the NAND */
+    nand_init();        /* go init the NAND */
 #endif
-	/* relocate environment function pointers etc. */
-	printf("Loading %dB env. variables from offset 0x%x\n",
-	       CONFIG_ENV_SIZE, CONFIG_ENV_OFFSET);
-	env_relocate();
-	init_baudrate();	/* initialize baudrate settings */
-	serial_init(CONSOLE_CH_INDEX,gd->baudrate);		/* serial communications setup */
-	console_init_f();
+    /* relocate environment function pointers etc. */
+    printf("Loading %dB env. variables from offset 0x%x\n",
+           CONFIG_ENV_SIZE, CONFIG_ENV_OFFSET);
+    env_relocate();
+    init_baudrate();    /* initialize baudrate settings */
+    serial_init(CONSOLE_CH_INDEX,gd->baudrate);        /* serial communications setup */
+    console_init_f();
 
 #ifdef CONFIG_POST
-	post_bootmode_init();
-	//post_run(NULL, POST_ROM | post_bootmode_get(0));
+    post_bootmode_init();
+    //post_run(NULL, POST_ROM | post_bootmode_get(0));
 #endif
 
-	/* IP Address */
-	bd->bi_ip_addr = getenv_IPaddr("ipaddr");
+    /* IP Address */
+    bd->bi_ip_addr = getenv_IPaddr("ipaddr");
 
 #if defined(CONFIG_PCI)
-	/*
-	 * Do pci configuration
-	 */
-	pci_init();
+    /*
+     * Do pci configuration
+     */
+    pci_init();
 #endif
 
 /** leave this here (after malloc(), environment and PCI are working) **/
-	/* Initialize stdio devices */
-	stdio_init();
+    /* Initialize stdio devices */
+    stdio_init();
 
-	jumptable_init();
+    jumptable_init();
 
-	/* Initialize the console (after the relocation and devices init) */
-	console_init_r();
+    /* Initialize the console (after the relocation and devices init) */
+    console_init_r();
 /** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** ** **/
 
-	/* Initialize from environment */
-	load_addr = getenv_ulong("loadaddr", 16, load_addr);
+    /* Initialize from environment */
+    load_addr = getenv_ulong("loadaddr", 16, load_addr);
 #if defined(CONFIG_CMD_NET)
-	{
-		char *s = getenv("bootfile");
+    {
+        char *s = getenv("bootfile");
 
-		if (s != NULL)
-			copy_filename(BootFile, s, sizeof(BootFile));
-	}
+        if (s != NULL)
+            copy_filename(BootFile, s, sizeof(BootFile));
+    }
 #endif
 
 #ifdef CONFIG_CMD_SPI
-	puts("SPI: ");
-	spi_init();		/* go init the SPI */
-	puts("ready\n");
+    puts("SPI: ");
+    spi_init();        /* go init the SPI */
+    puts("ready\n");
 #endif
 
 #ifdef CONFIG_INTERRUPT_SUPPORT
@@ -384,52 +374,52 @@ void board_init_r(gd_t *id, ulong dest_addr)
 
 
 #if defined(CONFIG_MISC_INIT_R)
-	/* miscellaneous platform dependent initialisations */
-	misc_init_r();
+    /* miscellaneous platform dependent initialisations */
+    misc_init_r();
 #endif
 
-	soc_post_init();
+    soc_post_init();
 
 #if defined(CONFIG_CMD_NET)
-	puts("Net:   ");
-	eth_initialize(gd->bd);
+    puts("Net:   ");
+    eth_initialize(gd->bd);
 #endif
 
 #ifdef CONFIG_POST
-	{
-		post_run(NULL, POST_RAM | post_bootmode_get(0));
-	}
+    {
+        post_run(NULL, POST_RAM | post_bootmode_get(0));
+    }
 #endif
 
-	/* main_loop() can return to retry autoboot, if so just run it again. */
-	for (;;)
-		main_loop();
+    /* main_loop() can return to retry autoboot, if so just run it again. */
+    for (;;)
+        main_loop();
 
-	/* NOTREACHED - no way out of command loop except booting */
+    /* NOTREACHED - no way out of command loop except booting */
 }
 
 static inline void soc_post_init(void) {
-	const char sf_probe_cmd[] = {"sf probe 0"};
+    const char sf_probe_cmd[] = {"sf probe 0"};
 
-	/* The `baudrate' env was originally set by
-	   CONFIG_BAUDRATE. Since we removed CONFIG_BAUDRATE, we
-	   set baudrate env manually. */
-	if (getenv_ulong("baudrate", 10, 0xFFFFFFFF) == 0xFFFFFFFF) {
-		setenv_ulong("baudrate", gd->baudrate);
-	}
+    /* The `baudrate' env was originally set by
+       CONFIG_BAUDRATE. Since we removed CONFIG_BAUDRATE, we
+       set baudrate env manually. */
+    if (getenv_ulong("baudrate", 10, 0xFFFFFFFF) == 0xFFFFFFFF) {
+        setenv_ulong("baudrate", gd->baudrate);
+    }
 
-	/* Issue `sf probe 0' before entering CLI. Since our dirver
-	   automatically switches to next CS when access across CS
-	   boundary, it is lousy to do `sf probe 0' before other
-	   `sf' commands can be used. */
-	run_command(sf_probe_cmd, 0);
+    /* Issue `sf probe 0' before entering CLI. Since our dirver
+       automatically switches to next CS when access across CS
+       boundary, it is lousy to do `sf probe 0' before other
+       `sf' commands can be used. */
+    run_command(sf_probe_cmd, 0);
 
-	return;
+    return;
 }
 
 void hang(void)
 {
-	puts("### ERROR ### Please RESET the board ###\n");
-	for (;;)
-		;
+    puts("### ERROR ### Please RESET the board ###\n");
+    for (;;)
+        ;
 }

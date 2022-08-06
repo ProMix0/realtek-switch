@@ -48,7 +48,7 @@ static sffunc_ptr sffunc_erase, sffunc_write, sffunc_read;
 #define SF_DEACT_ALL (SFCSR_SPI_CSB0 | SFCSR_SPI_CSB1 | SFCSR_SPI_CSB2 | SFCSR_SPI_CSB3)
 #define SF_CS_INIT   ((SF_DEACT_ALL) | SFCSR_LEN(1) | SFCSR_SPI_RDY)
 
-/* 1. The dumb 100-poll is to avoid a potential SPI-F CTRL bug.
+/* 1. Make sure the signal is synchronized.
    2. Experiment showed that CHECK_CTRL_READY() function call
       conducts smaller code size than macro. */
 static inline void CHECK_CTRL_READY(void) {
@@ -195,8 +195,8 @@ void flash_init(void) {
 
 	pblr_puts(FLASH_INIT_PROMPT_STRING);
 
-/* CONFIG_USE_PRELOADER_PARAMETERS is only valid inside kernel 
- * At preloader, !CONFIG_USE_PRELOADER_PARAMETERS is always true. 
+/* CONFIG_USE_PRELOADER_PARAMETERS is only valid inside kernel
+ * At preloader, !CONFIG_USE_PRELOADER_PARAMETERS is always true.
  */
 #if defined(SOC_NUM_FLASH_SPARE) && !defined(CONFIG_USE_PRELOADER_PARAMETERS) && !defined(DISABLE_FLASH_SPARE)
     u32_t fi_num;
@@ -222,16 +222,16 @@ void flash_init(void) {
 					/* Record the location of common setting */
 					fi_generic = fi;
 				}
-			}else{/* 25635E */			
+			}else{/* 25635E */
 				if ((flash_id == fi->id) && (PM_RWSR == fi->pm_method) && (para_flash_info.pm_method != fi->pm_method)) {
 					memcpy((void *)&para_flash_info, (void *)fi, sizeof(plr_flash_info_t));
 					printf("[%06x]-MXIC25635E", fi->id);
 				} else if((fi_generic == NULL) && (GENERIC_FLASH_ID == fi->id)) {
 					/* Record the location of common setting */
 					fi_generic = fi;
-				}			
-			}				
-		}else{	
+				}
+			}
+		}else{
 			printf("[%06x]", fi->id);
 			if ((flash_id == fi->id) && (para_flash_info.id != fi->id)) {
 				memcpy((void *)&para_flash_info, (void *)fi, sizeof(plr_flash_info_t));
@@ -284,7 +284,7 @@ void flash_init(void) {
             /* For MXIC, ... */
             if(4 == para_flash_info.addr_mode) {
                  /* Addr mode: Using Enter 4Byte Command */
-				SPI_CMD_SIMPLE(i, SFCMD_EN4B);                
+				SPI_CMD_SIMPLE(i, SFCMD_EN4B);
             }
 		case PM_RWSR_4BCMDSET:	/* Addr mode: Using 4Byte Command Set */
             if(NSPI_IO_QIO == para_flash_info.prefer_rd_data_io) {
@@ -294,13 +294,13 @@ void flash_init(void) {
 			tmp |= para_flash_info.pm_enable_bits;
 			spi_cmd(i, SFCMD_PARA_WRSR, tmp, 0, NULL);
 			SPI_CMD_SIMPLE(i, SFCMD_WRDI);
-            }            
+            }
 			break;
 		case PM_CMD:
             /* For EON, ... */
             if(4 == para_flash_info.addr_mode) {
                 /* Addr mode: Using Enter 4Byte Command */
-				SPI_CMD_SIMPLE(i, SFCMD_EN4B);                
+				SPI_CMD_SIMPLE(i, SFCMD_EN4B);
             }
 		case PM_CMD_4BCMDSET:	/* Addr mode: Using 4Byte Command Set */
             if(NSPI_IO_QIO == para_flash_info.prefer_rd_data_io) {
@@ -312,7 +312,7 @@ void flash_init(void) {
             /* For Winbond, ... */
             if(4 == para_flash_info.addr_mode) {
                 /* Addr mode: Using Enter 4Byte Command */
-				SPI_CMD_SIMPLE(i, SFCMD_EN4B);                
+				SPI_CMD_SIMPLE(i, SFCMD_EN4B);
             }
 		case PM_R2W1SR_4BCMDSET:	/* Addr mode: Using 4Byte Command Set */
             if(NSPI_IO_QIO == para_flash_info.prefer_rd_data_io) {
@@ -333,17 +333,17 @@ void flash_init(void) {
             SPI_CMD_SIMPLE(i, SFCMD_WREN);
 			spi_cmd(i, SFCMD_WREVCR, tmp, 0, NULL);
             SPI_CMD_SIMPLE(i, SFCMD_WRDI);
-            
+
             /* Quad mode: nothing to do here */
             if(4 == para_flash_info.addr_mode) {
                 /* Addr mode: Using Enter 4Byte Command */
                 SPI_CMD_SIMPLE(i, SFCMD_WREN);
-				SPI_CMD_SIMPLE(i, SFCMD_EN4B);                
+				SPI_CMD_SIMPLE(i, SFCMD_EN4B);
                 SPI_CMD_SIMPLE(i, SFCMD_WRDI);
             }
 		case PM_EN0_4BCMDSET:	/* Addr mode: Using 4Byte Command Set */
             break;
-            
+
 		case PM_NONE:
 			break;
 		default:
@@ -357,7 +357,7 @@ void flash_init(void) {
         && (4 == para_flash_info.addr_mode)) {
         OTTO_FLASH_ENABLE_4BYTE_ADDR_MODE();
     }
-	//rw_soc->flash_info.addr_mode = OTTO_FLASH_ADDR_MODE();    
+	//rw_soc->flash_info.addr_mode = OTTO_FLASH_ADDR_MODE();
 
 	/* for 4B addr mode, address of read/write/erase requires 32-bit and needs no shift.
 	   for 3B mode, address needs to shift 8 bits left to make a 24-bit address. */
@@ -452,7 +452,7 @@ static u32_t sffunc_rdevcr(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t 
     CHECK_CTRL_READY();
     return SFDR >> 24;
 }
-	
+
 static u32_t sffunc_wrevcr(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t data, u32_t wr_leng, void *wr_buf) {
 	/* command */
 	SFCSR = sfcsr_val;
@@ -521,7 +521,10 @@ static u32_t sffunc_erase(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t d
 
 static u32_t sffunc_write(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t data, u32_t wr_leng, void *wr_buf) {
 	u32_t i;
+	union {
 	u8_t tmp[4];
+		u32_t tmp32;
+	} u;
 
 	/* command */
 	SFCSR = sfcsr_val | SFCSR_IOW(para_flash_info.wr_cmd_io);
@@ -556,12 +559,12 @@ static u32_t sffunc_write(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t d
 		}
 		/* The last few bytes may be garbage but won't be written
 		   to flash, since its length is explicitly given */
-		tmp[0] = *((u8_t *)wr_buf++);
-		tmp[1] = *((u8_t *)wr_buf++);
-		tmp[2] = *((u8_t *)wr_buf++);
-		tmp[3] = *((u8_t *)wr_buf++);
+		u.tmp[0] = *((u8_t *)wr_buf++);
+		u.tmp[1] = *((u8_t *)wr_buf++);
+		u.tmp[2] = *((u8_t *)wr_buf++);
+		u.tmp[3] = *((u8_t *)wr_buf++);
 		CHECK_CTRL_READY();
-		SFDR = *((u32_t *)tmp);
+		SFDR = u.tmp32;
 	}
 
 	CHECK_WRITE_READY(cid);
@@ -570,7 +573,10 @@ static u32_t sffunc_write(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t d
 
 static u32_t sffunc_read(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t data, u32_t wr_leng, void *wr_buf) {
 	u32_t wr_bound, i;
+	union {
 	u8_t tmp[4];
+		u32_t tmp32;
+	} u;
 
 	/* command */
 	SFCSR = sfcsr_val | SFCSR_IOW(para_flash_info.prefer_rd_cmd_io);
@@ -600,11 +606,11 @@ static u32_t sffunc_read(u8_t cid, u32_t sfcsr_val, u32_t opcode, const u32_t da
 		SFCSR = sfcsr_val | SFCSR_LEN(4);
 		while ((u32_t)wr_buf < (wr_bound & 0xFFFFFFFC)) {
 			CHECK_CTRL_READY();
-			*((u32_t *)tmp) = SFDR;
-			*((u8_t *)wr_buf++) = tmp[0];
-			*((u8_t *)wr_buf++) = tmp[1];
-			*((u8_t *)wr_buf++) = tmp[2];
-			*((u8_t *)wr_buf++) = tmp[3];
+			u.tmp32 = SFDR;
+			*((u8_t *)wr_buf++) = u.tmp[0];
+			*((u8_t *)wr_buf++) = u.tmp[1];
+			*((u8_t *)wr_buf++) = u.tmp[2];
+			*((u8_t *)wr_buf++) = u.tmp[3];
 		}
 	}
 
