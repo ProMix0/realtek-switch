@@ -44,6 +44,57 @@ In the factory U-Boot shell, `upgrade runtime` will download `vmlinux.bix` via
 tftp and restore the factory software.
 
 
+## Building the SDK
+To build the SDK, the use of `Docker` (or an alternative) is recommended.
+Not using `docker` is not supported.
+
+To build the SDK build environment container image:
+```
+docker image build --file Containerfile --rm --tag "$(basename "$(pwd)"):latest" .
+```
+
+> __NOTE:__ The container is based on the i386 architecture, due to the
+> pre-packaged toolchain being i386. There may be alternative solutions
+> in the future using a 64bit container. This may require `qemu-user-static`
+> and `binfmt` support. For example using the `multiarch` container.
+> `docker run --rm --privileged multiarch/qemu-user-static --reset -p yes`
+
+This container will be tagged with the name of the directory and the `latest`
+postfix. E.g. in the directory named `xgs1010`, the container will be called
+`xgs1010:latest`. This is probably wise when using multiple `git worktree`'s
+for each of the branches. Different tag names or postfixes can be used, to
+for example store a build container for later use. The name is not important
+other then referring to it from the run step bellow.
+
+To enter compile the SDK using 8 cores/jobs:
+```
+docker container run --rm -it -v "$(pwd):/workdir" -w '/workdir' "$(basename "$(pwd)"):latest" make --jobs 8 9300 loader
+```
+
+Important to know, is that `make 9300` is _always_ needed to be run at least
+before once before any other command, because this will setup the SDK
+(creating symlinks etc) as part of its run. Successive builds of loader
+that does not touch `.config` can omit `9300`.
+
+In certain cases, it may be more convenient to enter the container, which can
+be easily achieved by removing `make` and its arguments.
+
+> __Warning:__ The container currently compiles everything as root. This will
+> change some permissions on the host files. This can be problematic when using
+> `git clean -d --force` for example. This can be resolved either by fixing
+> permissions from within the container via `chroot 1000:1000 -R .` or using
+> `sudo git clean -d --force` instead.
+
+
+> __NOTE:__ Only the loader `u-boot.bin` has been getting some love and
+> attention. The `vmlinux.bix` has been netbooted, but was not used. Network
+> functionality and diag support needs some extra 'post-setup' steps as per
+> manual.
+
+> __TODO:__ The path should be set via some other mechanism without having
+> `docker run override it`
+
+
 ## Disclaimer
 Any damage to any person, any device are all your own responsibility. No
 warranty or guarantee's can be had.
