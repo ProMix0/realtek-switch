@@ -1428,7 +1428,7 @@ U_BOOT_CMD(
     "rtk     - Realtek commands\n",
     "rtk network on\n"
     "        - Enable the networking function\n"
-    "rtk netowkr off\n"
+    "rtk network off\n"
     "        - Disable the networking function\n"
     "rtk testmode [mode] [port]\n"
     "        - Set default value for specific testing\n"
