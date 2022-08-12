@@ -218,16 +218,6 @@ int abortboot(int bootdelay)
 	int abort = 0;
 	char tkey = 0;
 
-    int rhour, entry, times;
-    _sys_htp_info_get(&htpModeIf, &htpBreakIf, &rhour, &entry, &times);
-    if(1 == htpModeIf)
-    {
-        sys_htp_enable();
-        sys_htp_run_case(rhour);
-        abort = 1;
-        return abort;
-    }
-
 #ifdef CONFIG_MENUPROMPT
 	printf(CONFIG_MENUPROMPT);
 #else
