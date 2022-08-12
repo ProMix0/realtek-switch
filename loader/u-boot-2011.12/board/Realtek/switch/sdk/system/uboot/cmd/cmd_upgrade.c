@@ -56,44 +56,13 @@
 #define DFLT_LOADER_FILENAME   "u-boot.bin"
 #define DFLT_ROM_FILENAME      "rom.bix"
 
-#ifdef CONFIG_DUAL_IMAGE
-#define ROM_SIZE (PARTITION_SIZE(FLASH_INDEX_LOADER) + PARTITION_SIZE(FLASH_INDEX_LOADER_BDINFO) + PARTITION_SIZE(FLASH_INDEX_SYSINFO) + PARTITION_SIZE(FLASH_INDEX_JFFS2_CFG) + PARTITION_SIZE(FLASH_INDEX_JFFS2_LOG) + PARTITION_SIZE(FLASH_INDEX_KERNEL) + PARTITION_SIZE(FLASH_INDEX_KERNEL2))
-#else
-#define ROM_SIZE (PARTITION_SIZE(FLASH_INDEX_LOADER) + PARTITION_SIZE(FLASH_INDEX_LOADER_BDINFO) + PARTITION_SIZE(FLASH_INDEX_SYSINFO) + PARTITION_SIZE(FLASH_INDEX_JFFS2_CFG) + PARTITION_SIZE(FLASH_INDEX_JFFS2_LOG) + PARTITION_SIZE(FLASH_INDEX_KERNEL))
-#endif
+#define ROM_SIZE ( \
+        PARTITION_SIZE(FLASH_INDEX_LOADER) + \
+        PARTITION_SIZE(FLASH_INDEX_LOADER_BDINFO) + \
+        PARTITION_SIZE(FLASH_INDEX_KERNEL) + \
+        0 \
+)
 
-#ifdef CONFIG_DUAL_IMAGE
-#define UPGRADE_ACTION_USAGE \
-    "upgrade loader [FILENAME]\n" \
-    "    - upgrade loader with image validation, such as chip family, size and CRC.\n" \
-    "    - FILENAME: Specify loader file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_LOADER_FILENAME "' will be used\n" \
-    "upgrade loaderforce [FILENAME]\n" \
-    "    - upgrade loader without image validation.\n" \
-    "    - FILENAME: Specify loader file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_LOADER_FILENAME "' will be used\n" \
-    "upgrade runtime1 [FILENAME]\n" \
-    "    - upgrade runtime image to first runtime partition.\n" \
-    "    - FILENAME: Specify runtime file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_RUNTIME_FILENAME "' will be used\n" \
-    "upgrade runtime2 [FILENAME]\n" \
-    "    - upgrade runtime image to second runtime partition.\n" \
-    "    - FILENAME: Specify runtime file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_RUNTIME_FILENAME "' will be used\n" \
-    "upgrade runtimeforce [FILENAME]\n" \
-    "    - upgrade runtime image to first+second runtime partitions for single image.\n" \
-    "    - FILENAME: Specify runtime file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_RUNTIME_FILENAME "' will be used\n" \
-    "upgrade rom [FILENAME]\n" \
-    "    - upgrade loader with image validation, such as chip family, size and CRC." \
-    "      this command will skip BDINFO and SYSINFO partition\n" \
-    "    - FILENAME: Specify rom file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_ROM_FILENAME "' will be used\n" \
-    "upgrade romforce [FILENAME]\n" \
-    "    - upgrade whole rom image without image validation.\n" \
-    "    - FILENAME: Specify rom file name on remote TFTP server.\n" \
-    "                If not specified, '" DFLT_ROM_FILENAME "' will be used\n"
-#else
 #define UPGRADE_ACTION_USAGE \
     "upgrade loader [FILENAME]\n" \
     "    - upgrade loader with image validation, such as chip family, size and CRC.\n" \
@@ -109,14 +78,13 @@
     "                If not specified, '" DFLT_RUNTIME_FILENAME "' will be used\n" \
     "upgrade rom [FILENAME]\n" \
     "    - upgrade loader with image validation, such as chip family, size and CRC." \
-    "      this command will skip BDINFO and SYSINFO partition\n" \
+    "      this command will skip BDINFO partition\n" \
     "    - FILENAME: Specify rom file name on remote TFTP server.\n" \
     "                If not specified, '" DFLT_ROM_FILENAME "' will be used\n" \
     "upgrade romforce [FILENAME]\n" \
     "    - upgrade whole rom image without image validation.\n" \
     "    - FILENAME: Specify rom file name on remote TFTP server.\n" \
     "                If not specified, '" DFLT_ROM_FILENAME "' will be used\n"
-#endif
 
 
 /*
@@ -128,139 +96,41 @@ static struct spi_flash *env_flash = NULL;
 struct rtk_partition_info_t rtk_flash_partition_size[4] = {
      [0] = {
          .flash_total_size = FLASH_SIZE_16MB,
-#if defined(CONFIG_DUAL_IMAGE)
          .loader_offset = (0x00000000U),
          .loader_size = (UNIT_SIZE*14),
          .bdinfo_offset = (0x000e0000U),
          .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
-         .kernel_size = (0x00680000U),
-         .kernel2_offset = (0x00980000U),
-         .kernel2_size = (0x00680000U)
-#else
-         .loader_offset = (0x00000000U),
-         .loader_size = (UNIT_SIZE*14),
-         .bdinfo_offset = (0x000e0000U),
-         .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
+         .kernel_offset = (0x000f0000U),
          .kernel_size = (0x00d00000U),
-         .kernel2_offset = (0x0U),
-         .kernel2_size = (0x0U)
-#endif
      },
      [1] = {
          .flash_total_size = FLASH_SIZE_32MB,
-#if defined(CONFIG_DUAL_IMAGE)
          .loader_offset = (0x00000000U),
          .loader_size = (UNIT_SIZE*14),
          .bdinfo_offset = (0x000e0000U),
          .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
+         .kernel_offset = (0x000f0000U),
          .kernel_size = (0x00e80000U),
-         .kernel2_offset = (0x01180000U),
-         .kernel2_size = (0x00e80000U)
-#else
-         .loader_offset = (0x00000000U),
-         .loader_size = (UNIT_SIZE*14),
-         .bdinfo_offset = (0x000e0000U),
-         .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
          .kernel_size = (0x01d00000U),
-         .kernel2_offset = (0x0U),
-         .kernel2_size = (0x0U)
-#endif
      },
      [2] = {
          .flash_total_size = FLASH_SIZE_64MB,
-#if defined(CONFIG_DUAL_IMAGE)
          .loader_offset = (0x00000000U),
          .loader_size = (UNIT_SIZE*14),
          .bdinfo_offset = (0x000e0000U),
          .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
+         .kernel_offset = (0x000f0000U),
          .kernel_size = (0x01e80000U),
-         .kernel2_offset = (0x02180000U),
-         .kernel2_size = (0x01e80000U)
-#else
-         .loader_offset = (0x00000000U),
-         .loader_size = (UNIT_SIZE*14),
-         .bdinfo_offset = (0x000e0000U),
-         .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
          .kernel_size = (0x03d00000U),
-         .kernel2_offset = (0x0U),
-         .kernel2_size = (0x0U)
-#endif
      },
      [3] = {
          .flash_total_size = FLASH_SIZE_128MB,
-#if defined(CONFIG_DUAL_IMAGE)
          .loader_offset = (0x00000000U),
          .loader_size = (UNIT_SIZE*14),
          .bdinfo_offset = (0x000e0000U),
          .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
-         .kernel_size = (0x03e80000U),
-         .kernel2_offset = (0x04180000U),
-         .kernel2_size = (0x03e80000U)
-#else
-         .loader_offset = (0x00000000U),
-         .loader_size = (UNIT_SIZE*14),
-         .bdinfo_offset = (0x000e0000U),
-         .bdinfo_size = LOADER_BDINFO_SIZE,
-         .sysinfo_offset = (0x000f0000U),
-         .sysinfo_size = SYSINFO_SIZE,
-         .jffs2_cfg_offset = (0x00100000U),
-         .jffs2_cfg_size = (UNIT_SIZE*16),
-         .jffs2_log_offset = (0x00200000U),
-         .jffs2_log_size = (UNIT_SIZE*16),
-         .kernel_offset = (0x00300000U),
+         .kernel_offset = (0x000f0000U),
          .kernel_size = (0x07d00000U),
-         .kernel2_offset = (0x0U),
-         .kernel2_size = (0x0U)
-#endif
      }
  };
 
@@ -304,28 +174,10 @@ void sdk_get_paritition_info(rtk_flash_partition_idx_t index, u32 *offset, u32 *
             *offset = rtk_flash_partition_size[size_idx].bdinfo_offset;
             *size = rtk_flash_partition_size[size_idx].bdinfo_size;
             break;
-        case FLASH_INDEX_SYSINFO:			/* SYSINFO */
-            *offset = rtk_flash_partition_size[size_idx].sysinfo_offset;
-            *size = rtk_flash_partition_size[size_idx].sysinfo_size;
-            break;
-        case FLASH_INDEX_JFFS2_CFG:			/* JFFS2_CFG */
-            *offset = rtk_flash_partition_size[size_idx].jffs2_cfg_offset;
-            *size = rtk_flash_partition_size[size_idx].jffs2_cfg_size;
-            break;
-        case FLASH_INDEX_JFFS2_LOG:			/* JFFS2_LOG */
-            *offset = rtk_flash_partition_size[size_idx].jffs2_log_offset;
-            *size = rtk_flash_partition_size[size_idx].jffs2_log_size;
-            break;
         case FLASH_INDEX_KERNEL:			/* KERNEL */
             *offset = rtk_flash_partition_size[size_idx].kernel_offset;
             *size = rtk_flash_partition_size[size_idx].kernel_size;
             break;
-#if defined(CONFIG_DUAL_IMAGE)
-        case FLASH_INDEX_KERNEL2:			/* KERNEL2 */
-            *offset = rtk_flash_partition_size[size_idx].kernel2_offset;
-            *size = rtk_flash_partition_size[size_idx].kernel2_size;
-            break;
-#endif
         default:
             break;
     }
@@ -629,37 +481,11 @@ int upgrade_runtime (char *filename, int partition)
 
     /* Write to partition */
     osal_memset(partitionStr, 0, sizeof(partitionStr));
-    if (0 == partition)
+    if (_write2flash(PARTITION_ADDR(FLASH_INDEX_KERNEL), PARTITION_SIZE(FLASH_INDEX_KERNEL), 0))
     {
-#ifdef CONFIG_DUAL_IMAGE
-        strcpy(partitionStr, "to partition 0 ");
-#endif
-        if (_write2flash(PARTITION_ADDR(FLASH_INDEX_KERNEL), PARTITION_SIZE(FLASH_INDEX_KERNEL), 0))
-        {
-            printf("Write runtime image [%s] %sfailed\n", filename, partitionStr);
-            return 1;
-        }
+        printf("Write runtime image [%s] %sfailed\n", filename, partitionStr);
+        return 1;
     }
-#ifdef CONFIG_DUAL_IMAGE
-    else if (1 == partition)
-    {
-        strcpy(partitionStr, "to partition 1 ");
-        if (_write2flash(PARTITION_ADDR(FLASH_INDEX_KERNEL2), PARTITION_SIZE(FLASH_INDEX_KERNEL2), 0))
-        {
-            printf("Write runtime image [%s] %sfailed\n", filename, partitionStr);
-            return 1;
-        }
-    }
-    else if (-1 == partition)
-    {
-        strcpy(partitionStr, "to partition 1+2 ");
-        if (_write2flash(PARTITION_ADDR(FLASH_INDEX_KERNEL), (PARTITION_SIZE(FLASH_INDEX_KERNEL) + PARTITION_SIZE(FLASH_INDEX_KERNEL2)), 0))
-        {
-            printf("Write runtime image [%s] %sfailed\n", filename, partitionStr);
-            return 1;
-        }
-    }
-#endif
 
     printf("Upgrade runtime image [%s] %ssuccess\n", filename, partitionStr);
 
@@ -683,8 +509,6 @@ int upgrade_rom (char *filename, int force)
 
     if (!force)
     {
-        int offset = 0;
-
         if (_loaderCheck((void*)FILE_SOURCE_ADDR))
         {
             printf("Invalid rom image [%s]\n", filename);
@@ -694,13 +518,6 @@ int upgrade_rom (char *filename, int force)
         if (_write2flash(flash_partition_addr_ret(FLASH_INDEX_LOADER), PARTITION_SIZE(FLASH_INDEX_LOADER), 0))
         {
             printf("Write loader image [%s] failed\n", filename);
-            return 1;
-        }
-
-        offset = (PARTITION_SIZE(FLASH_INDEX_LOADER) + PARTITION_SIZE(FLASH_INDEX_LOADER_BDINFO) + PARTITION_SIZE(FLASH_INDEX_SYSINFO));
-        if (_write2flash(PARTITION_ADDR(FLASH_INDEX_JFFS2_CFG), (ROM_SIZE - offset), offset))
-        {
-            printf("Write jffs2 and runtime image [%s] failed\n", filename);
             return 1;
         }
     }
@@ -765,59 +582,6 @@ int do_upgrade (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
 
             upgrade_loader(filename, 1);
         }
-#ifdef CONFIG_DUAL_IMAGE
-        else if (0 == strcmp(argv[1], "runtime1"))
-        {
-            if (3 == argc)
-            {
-                if (strlen(argv[2]) >= sizeof(filename))
-                {
-                    osal_printf("Error: File name length too long!\n");
-                    goto EXIT;
-                }
-
-                strncpy(filename, argv[2], sizeof(filename));
-            }
-            else
-                strcpy(filename, DFLT_RUNTIME_FILENAME);
-
-            upgrade_runtime(filename, 0);
-        }
-        else if (0 == strcmp(argv[1], "runtime2"))
-        {
-            if (3 == argc)
-            {
-                if (strlen(argv[2]) >= sizeof(filename))
-                {
-                    osal_printf("Error: File name length too long!\n");
-                    goto EXIT;
-                }
-
-                strncpy(filename, argv[2], sizeof(filename));
-            }
-            else
-                strcpy(filename, DFLT_RUNTIME_FILENAME);
-
-            upgrade_runtime(filename, 1);
-        }
-        else if (0 == strcmp(argv[1], "runtimeforce"))
-        {
-            if (3 == argc)
-            {
-                if (strlen(argv[2]) >= sizeof(filename))
-                {
-                    osal_printf("Error: File name length too long!\n");
-                    goto EXIT;
-                }
-
-                strncpy(filename, argv[2], sizeof(filename));
-            }
-            else
-                strcpy(filename, DFLT_RUNTIME_FILENAME);
-
-            upgrade_runtime(filename, -1);
-        }
-#else
         else if (0 == strcmp(argv[1], "runtime"))
         {
             if (3 == argc)
@@ -833,9 +597,8 @@ int do_upgrade (cmd_tbl_t *cmdtp, int flag, int argc, char * const argv[])
             else
                 strcpy(filename, DFLT_RUNTIME_FILENAME);
 
-            upgrade_runtime(filename, 0);
+            upgrade_runtime(filename, IMG_PART0);
         }
-#endif
         else if (0 == strcmp(argv[1], "rom"))
         {
             if (3 == argc)

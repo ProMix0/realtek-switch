@@ -10,10 +10,6 @@ SDK_DIR     = $(SWITCH_DIR)/sdk
 COBJS += $(SDK_DIR)/system/uboot/uboot_init.o
 
 
-ifeq ($(CONFIG_TURNKEY_SYSINFO),y)
-  COBJS += $(SDK_DIR)/system/uboot/cmd/cmd_sysinfo.o
-endif
-
 ifeq ($(CONFIG_UBOOT_SDK_SUPPORT),y)
     COBJS += $(SDK_DIR)/system/uboot/cmd/cmd_upgrade.o
     COBJS += $(SDK_DIR)/system/uboot/cmd/cmd_partition.o

@@ -74,12 +74,16 @@ typedef enum rtk_flash_partition_idx_e
 {
     FLASH_INDEX_LOADER = 0,
     FLASH_INDEX_LOADER_BDINFO,
+#if defined(__UBOOT__)
+    FLASH_INDEX_KERNEL,
+#else
     FLASH_INDEX_SYSINFO,
     FLASH_INDEX_JFFS2_CFG,
     FLASH_INDEX_JFFS2_LOG,
     FLASH_INDEX_KERNEL,
 #ifdef CONFIG_DUAL_IMAGE
     FLASH_INDEX_KERNEL2,
+#endif
 #endif
     FLASH_INDEX_END,
 }rtk_flash_partition_idx_t;

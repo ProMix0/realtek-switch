@@ -33,8 +33,7 @@
 
 #define IMG_PART0         0
 #define IMG_PART1         1
-#define BDINFO_ENV_SIZE          0x800
-#define SYSINFO_ENV_SIZE         0x1000
+#define BDINFO_ENV_SIZE          0x1000
 //#define SYSINFO_ENV_SIZE         CFG_SYSENV_SIZE
 #define SYSINFO_VAR_DUALACTPART  "bootpartition"
 #define SYSINFO_VAR_DUALFNAME_0  "dualfname0"

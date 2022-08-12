@@ -60,13 +60,7 @@ const partition_t partitions[] =
 {
     {"LOADER"},
     {"BDINFO"},
-    {"SYSINFO"},
-    {"JFFS2_CFG"},
-    {"JFFS2_LOG"},
     {"RUNTIME1"},
-#ifdef CONFIG_DUAL_IMAGE
-    {"RUNTIME2"},
-#endif
     {""}
 };
 
