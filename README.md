@@ -1,3 +1,5 @@
+This is a copy from https://gitlab.com/olliver/openwrt/realtek_sdk.git
+
 # Realtek/ZyXEL source drop
 This repository contains the source drop from the Realtek SDK from Zyxel for
 the various XGS1* series. Each branch has the specific dump for that particular
